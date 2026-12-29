@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ma Sói Online</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1c2230;
+      --border: #262e40;
+      --text: #f3f5f9;
+      --muted: #8b95ab;
+      --wolf: #ef4444;
+      --villager: #10b981;
+      --solo: #f59e0b;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; padding: 16px;
+    }
+    .app { width: 100%; max-width: 460px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .header { text-align: center; padding: 6px 0 2px; }
+    .header h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.5px; }
+    .header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 16px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+      color: #fff; background: var(--accent);
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.9; }
+    .btn-dark { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hidden { display: none !important; }
+    .code-badge {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: 4px; color: #a5b4fc;
+      background: var(--card-2); padding: 8px 16px; border-radius: 12px; border: 1px dashed var(--accent);
+    }
+    .qr-wrap { text-align: center; background: #fff; padding: 10px; border-radius: 12px; width: fit-content; margin: 0 auto; }
+    .qr-wrap img { display: block; width: 165px; height: 165px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .item.dead { opacity: 0.45; text-decoration: line-through; }
+    .item.voted-me { border-color: var(--accent); background: rgba(99,102,241,0.16); }
+    .role-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .role-item.active { border-color: rgba(99,102,241,0.65); background: #1e2438; }
+    .role-mission { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 99px; text-transform: uppercase;
+      display: inline-block; vertical-align: middle;
+    }
+    .tag-wolf { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .tag-villager { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .tag-solo { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .tag-mod { background: rgba(99,102,241,0.22); color: #c7d2fe; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      flex: 1; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-align: center;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .counter { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .counter button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .counter span { min-width: 18px; text-align: center; font-weight: 700; font-size: 14px; }
+
+    /* Thẻ bài nhấn giữ chống liếc màn hình */
+    .peek-card {
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation; cursor: pointer;
+      min-height: 210px; border-radius: 18px; padding: 20px 18px;
+      border: 2px dashed var(--border); background: linear-gradient(145deg, #161b28, #0f131d);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 10px; transition: all 0.15s ease;
+    }
+    .peek-card.revealed { border-style: solid; border-color: var(--accent); background: #181e2e; }
+    .peek-card.revealed.wolf { border-color: var(--wolf); background: rgba(239,68,68,0.08); }
+    .peek-card.revealed.villager { border-color: var(--villager); background: rgba(16,185,129,0.08); }
+    .peek-card.revealed.solo { border-color: var(--solo); background: rgba(245,158,11,0.08); }
+    .role-title { font-size: 1.65rem; font-weight: 800; margin: 0; }
+    .role-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.45; margin: 0; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .script-box {
+      background: #10141f; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-size: 0.84rem; line-height: 1.5; color: #cbd5e1;
+    }
+    .script-step { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); }
+    .script-step:last-child { border-bottom: none; }
+
+    /* Đồng hồ thảo luận & Vote */
+    .timer-banner {
+      background: linear-gradient(145deg, #1a2136, #121726);
+      border: 1px solid var(--accent); border-radius: 16px; padding: 16px;
+      text-align: center; display: flex; flex-direction: column; gap: 8px;
+    }
+    .timer-banner.vote-mode { border-color: var(--solo); background: linear-gradient(145deg, #271f14, #141822); }
+    .timer-digits { font-size: 2.5rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .timer-digits.urgent { color: #f87171; }
+    .vote-btn {
+      width: 100%; text-align: left; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .vote-btn.selected { border-color: var(--solo); background: rgba(245,158,11,0.16); color: #fde68a; }
+    .vote-btn.blank-btn.selected { border-color: #94a3b8; background: rgba(148,163,184,0.18); color: #fff; }
+    .input-mini { width: 84px !important; padding: 8px 10px !important; text-align: center; font-weight: 700; }
+    footer { margin-top: 20px; padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>🐺 MA SÓI ONLINE</h1>
+      <p>18 vai trò • Thảo luận &amp; Vote • Chơi trên lớp</p>
+    </div>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <div id="view-home" class="box">
+      <input id="inp-name" type="text" maxlength="18" placeholder="Nhập tên của bạn (VD: Minh Kha)" />
+      <button class="btn" onclick="createRoom()">Tạo phòng mới (Làm Chủ phòng)</button>
+      <div class="muted" style="text-align:center">— hoặc vào phòng bạn bè —</div>
+      <div class="row">
+        <input id="inp-code" type="text" maxlength="6" placeholder="Mã phòng (VD: A7K2)" style="text-transform:uppercase" />
+        <button class="btn btn-green" style="width:120px" onclick="joinRoom()">Vào</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: PHÒNG CHỜ -->
+    <div id="view-lobby" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="box" style="align-items:center">
+        <div class="muted">MÃ PHÒNG — Đưa QR cho cả lớp quét</div>
+        <div id="lbl-code" class="code-badge">----</div>
+        <div class="qr-wrap"><img id="img-qr" alt="QR vào phòng" /></div>
+        <button class="btn btn-dark" onclick="copyLink()">Sao chép link phòng</button>
+      </div>
+
+      <div class="box">
+        <div class="between">
+          <strong>Thành viên (<span id="lbl-count">0</span>)</strong>
+          <span class="muted" id="lbl-role-status"></span>
+        </div>
+        <div class="muted" id="narrator-hint"></div>
+        <div id="lobby-players" class="list"></div>
+      </div>
+
+      <div id="host-controls" class="box hidden">
+        <div class="between">
+          <strong>Chọn bộ bài &amp; Nhiệm vụ</strong>
+          <button class="btn btn-dark btn-sm" onclick="autoBalance()">Tự cân bằng</button>
+        </div>
+        <div class="tabs" id="role-tabs">
+          <button class="tab active" onclick="setFilter('all')">Tất cả</button>
+          <button class="tab" onclick="setFilter('wolf')">Phe Sói</button>
+          <button class="tab" onclick="setFilter('villager')">Phe Dân</button>
+          <button class="tab" onclick="setFilter('solo')">Solo</button>
+        </div>
+        <div id="role-picker" class="list"></div>
+        <button class="btn btn-green" onclick="startGame()">Bắt đầu &amp; Chia bài</button>
+      </div>
+
+      <div id="guest-role-guide" class="box hidden">
+        <strong>Bộ bài ván này &amp; Hướng dẫn nhiệm vụ</strong>
+        <div id="guest-roles-list" class="list"></div>
+      </div>
+
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+
+    <!-- MÀN HÌNH 3: ĐANG CHƠI -->
+    <div id="view-game" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- BẢNG ĐỒNG HỒ THẢO LUẬN / VOTE -->
+      <div id="phase-banner" class="timer-banner hidden">
+        <div class="between">
+          <strong id="phase-title">💬 ĐANG THẢO LUẬN</strong>
+          <span class="tag tag-mod" id="phase-sub"></span>
+        </div>
+        <div id="timer-display" class="timer-digits">02:00</div>
+        <div id="phase-desc" class="muted"></div>
+
+        <div id="vote-panel" class="list hidden" style="margin-top:6px"></div>
+        <div id="vote-result-panel" class="list hidden" style="margin-top:6px; text-align:left"></div>
+        <div id="phase-mod-controls" class="row hidden" style="margin-top:6px; flex-wrap:wrap"></div>
+      </div>
+
+      <!-- BẢNG CÀI ĐẶT THẢO LUẬN & VOTE -->
+      <div id="mod-timer-setup" class="box hidden">
+        <strong>⏱️ Điều khiển Thảo luận &amp; Vote</strong>
+        <div class="between">
+          <span class="muted">Thời gian thảo luận (giây)</span>
+          <input id="inp-discuss-sec" type="number" min="10" max="900" value="120" class="input-mini" />
+        </div>
+        <div class="row">
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 60)">1 phút</button>
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 120)">2 phút</button>
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 180)">3 phút</button>
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 300)">5 phút</button>
+        </div>
+        <div class="between">
+          <span class="muted">Thời gian quyết định Vote (giây)</span>
+          <input id="inp-vote-sec" type="number" min="10" max="300" value="45" class="input-mini" />
+        </div>
+        <div class="row">
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 30)">30s</button>
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 45)">45s</button>
+          <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 60)">60s</button>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="startDiscuss()">💬 Bắt đầu thảo luận</button>
+          <button class="btn btn-amber" style="width:140px" onclick="startVote()">🗳️ Vote luôn</button>
+        </div>
+      </div>
+
+      <!-- Thẻ bài cho người chơi -->
+      <div id="player-card-box" class="box hidden">
+        <div id="peek-card" class="peek-card" oncontextmenu="return false;">
+          <div style="font-size:2.2rem">👁️</div>
+          <strong>NHẤN GIỮ ĐỂ XEM VAI</strong>
+          <div class="muted">Thả tay ra sẽ tự ẩn để chống liếc màn hình</div>
+        </div>
+      </div>
+
+      <!-- Kịch bản gọi đêm cho Quản trò -->
+      <div id="narrator-script-box" class="box hidden">
+        <strong>🌙 Thứ tự gọi ban đêm (cho Quản trò)</strong>
+        <div id="narrator-script" class="script-box"></div>
+      </div>
+
+      <!-- Danh sách người chơi / Bảng Quản trò -->
+      <div class="box">
+        <div class="between">
+          <strong id="game-list-title">Danh sách trong ván</strong>
+          <span class="muted" id="game-hint"></span>
+        </div>
+        <div id="game-players" class="list"></div>
+      </div>
+
+      <div id="game-host-actions" class="row hidden">
+        <button class="btn btn-green" onclick="startGame()">Chia ván mới</button>
+        <button class="btn btn-dark" onclick="backToLobby()">Về phòng chờ</button>
+      </div>
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+  </div>
+
+  <footer>dev &amp; copyright by KhaDev</footer>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAR5Vf6shrj0SxLwXmVBKRn53jWiiG803U",
+      authDomain: "masoi-lop.firebaseapp.com",
+      databaseURL: "https://masoi-lop-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "masoi-lop",
+      storageBucket: "masoi-lop.firebasestorage.app",
+      messagingSenderId: "569760074852",
+      appId: "1:569760074852:web:b820cf86fa6d883c462371"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const ROLES = [
+      { id: "wolf", name: "Ma Sói", team: "wolf", order: 4,
+        desc: "Mỗi đêm thức dậy cùng đồng đội chọn cắn 1 người. Ban ngày giả làm dân để đánh lạc hướng." },
+      { id: "alpha", name: "Sói Trùm", team: "wolf", order: 4,
+        desc: "Thủ lĩnh Phe Sói. Thức dậy cùng đàn sói và có quyền quyết định mục tiêu cuối cùng khi đàn sói bất đồng." },
+      { id: "cursed_wolf", name: "Sói Nguyền", team: "wolf", order: 4,
+        desc: "Duy nhất 1 lần trong ván, có thể chọn nguyền người bị cắn biến thành Ma Sói thay vì chết." },
+      { id: "wolf_seer", name: "Sói Tiên Tri", team: "wolf", order: 5,
+        desc: "Phe Sói. Mỗi đêm được soi 1 người để xem người đó có chức năng gì (Tiên Tri, Phù Thủy...) nhằm diệt trước." },
+      { id: "wolf_cub", name: "Sói Con", team: "wolf", order: 4,
+        desc: "Phe Sói. Nếu Sói Con bị chết (treo cổ hoặc trúng độc), đêm tiếp theo đàn Sói được cắn 2 người." },
+      { id: "seer", name: "Tiên Tri", team: "villager", order: 6,
+        desc: "Mỗi đêm soi 1 người để biết người đó thuộc Phe Sói hay Phe Dân. Cần khéo léo dẫn dắt làng mà không lộ sớm." },
+      { id: "guard", name: "Bảo Vệ", team: "villager", order: 2,
+        desc: "Mỗi đêm chọn bảo vệ 1 người khỏi bị Sói cắn. Không được bảo vệ cùng 1 người 2 đêm liên tiếp." },
+      { id: "witch", name: "Phù Thủy", team: "villager", order: 7,
+        desc: "Có 1 bình cứu (cứu người vừa bị Sói cắn đêm đó) và 1 bình độc (giết 1 người bất kỳ). Mỗi bình dùng 1 lần." },
+      { id: "hunter", name: "Thợ Săn", team: "villager", order: 0,
+        desc: "Khi bị Sói cắn hoặc bị làng treo cổ, có quyền bắn kéo theo 1 người khác chết cùng ngay lập tức." },
+      { id: "cupid", name: "Cupid", team: "villager", order: 1,
+        desc: "Chỉ thức dậy đêm đầu tiên để ghép đôi 2 người yêu nhau. Nếu 1 người chết, người kia cũng chết theo." },
+      { id: "elder", name: "Già Làng", team: "villager", order: 0,
+        desc: "Có 2 mạng trước Sói cắn (bị cắn lần 1 không chết). Nhưng nếu bị Dân treo cổ hoặc Phù Thủy đầu độc, cả làng mất chức năng." },
+      { id: "silencer", name: "Pháp Sư Câm", team: "villager", order: 3,
+        desc: "Mỗi đêm chọn khóa miệng 1 người. Sáng hôm sau người đó bị câm, không được nói chuyện hay biện minh." },
+      { id: "half_wolf", name: "Bán Sói", team: "villager", order: 0,
+        desc: "Ban đầu là Phe Dân. Nếu bị Sói cắn trong đêm thì không chết mà lập tức biến thành Ma Sói từ đêm sau." },
+      { id: "little_girl", name: "Cô Bé", team: "villager", order: 0,
+        desc: "Được phép hé mắt nhìn trộm lúc Ma Sói đang thức dậy, nhưng nếu bị Sói phát hiện thì sẽ chết thay nạn nhân." },
+      { id: "villager", name: "Dân Làng", team: "villager", order: 0,
+        desc: "Không có chức năng ban đêm. Nhiệm vụ: lắng nghe, suy luận và bỏ phiếu treo cổ hết Ma Sói." },
+      { id: "white_wolf", name: "Sói Trắng", team: "solo", order: 8,
+        desc: "Thức dậy cùng đàn Sói, nhưng cách 1 đêm được dậy riêng để cắn chết 1 con Sói khác. Thắng nếu là người sống sót cuối cùng." },
+      { id: "jester", name: "Kẻ Chán Đời", team: "solo", order: 0,
+        desc: "Không thuộc phe nào. Thắng ngay lập tức nếu lừa được cả làng bỏ phiếu treo cổ mình vào ban ngày." },
+      { id: "piper", name: "Thổi Sáo", team: "solo", order: 9,
+        desc: "Mỗi đêm thôi miên 2 người. Thắng ngay lập tức khi tất cả những người còn sống đều đã bị thôi miên." }
+    ];
+
+    const TEAM_LABEL = { wolf: "Phe Sói", villager: "Phe Dân", solo: "Solo" };
+    let roomCode = null;
+    let myId = localStorage.getItem("ms_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("ms_uid", myId);
+    let roomRef = null;
+    let currentRoom = null;
+    let currentFilter = "all";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) document.getElementById("inp-code").value = urlParams.get("room").toUpperCase();
+    if (localStorage.getItem("ms_name")) document.getElementById("inp-name").value = localStorage.getItem("ms_name");
+    const savedRoom = localStorage.getItem("ms_room");
+    if (savedRoom && !urlParams.get("room")) connectRoom(savedRoom);
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function getName() {
+      const name = document.getElementById("inp-name").value.trim();
+      if (!name) { alert("Nhập tên của bạn trước đã!"); return null; }
+      localStorage.setItem("ms_name", name);
+      return name;
+    }
+
+    async function createRoom() {
+      const name = getName();
+      if (!name) return;
+      const code = genCode();
+      await db.ref("rooms/" + code).set({
+        hostId: myId,
+        narratorId: null,
+        status: "lobby",
+        roles: { wolf: 2, seer: 1, guard: 1, witch: 1, villager: 3 },
+        phase: { type: "idle", endTime: 0 },
+        createdAt: Date.now(),
+        players: { [myId]: { name, alive: true, joinedAt: Date.now() } }
+      });
+      connectRoom(code);
+    }
+
+    async function joinRoom() {
+      const name = getName();
+      if (!name) return;
+      const code = document.getElementById("inp-code").value.trim().toUpperCase();
+      if (!code) return alert("Nhập mã phòng!");
+      const snap = await db.ref("rooms/" + code).once("value");
+      if (!snap.exists()) return alert("Không tìm thấy phòng " + code);
+      await db.ref(`rooms/${code}/players/${myId}`).update({ name, alive: true, joinedAt: Date.now() });
+      connectRoom(code);
+    }
+
+    function connectRoom(code) {
+      roomCode = code;
+      localStorage.setItem("ms_room", code);
+      if (roomRef) roomRef.off();
+      roomRef = db.ref("rooms/" + code);
+      roomRef.on("value", (snap) => {
+        if (!snap.exists()) { leaveRoom(); return; }
+        currentRoom = snap.val();
+        if (!currentRoom.players || !currentRoom.players[myId]) { leaveRoom(); return; }
+        render();
+      });
+    }
+
+    function leaveRoom() {
+      if (roomRef) roomRef.off();
+      if (roomCode && currentRoom && currentRoom.status === "lobby") {
+        if (currentRoom.narratorId === myId) db.ref(`rooms/${roomCode}/narratorId`).set(null);
+        db.ref(`rooms/${roomCode}/players/${myId}`).remove();
+      }
+      localStorage.removeItem("ms_room");
+      roomCode = null;
+      currentRoom = null;
+      showView("home");
+    }
+
+    function showView(name) {
+      ["home", "lobby", "game"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function getActivePlayerIds() {
+      const players = currentRoom.players || {};
+      return Object.keys(players).filter(id => id !== currentRoom.narratorId);
+    }
+
+    function getAlivePlayerIds() {
+      const players = currentRoom.players || {};
+      return getActivePlayerIds().filter(id => players[id] && players[id].alive);
+    }
+
+    function getTotalRoles() {
+      const r = currentRoom.roles || {};
+      return Object.values(r).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+
+    function isController() {
+      if (!currentRoom) return false;
+      return currentRoom.narratorId ? currentRoom.narratorId === myId : currentRoom.hostId === myId;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll("#role-tabs .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("onclick").includes(`'${f}'`));
+      });
+      renderRolePicker();
+    }
+
+    function renderRolePicker() {
+      if (!currentRoom) return;
+      const r = currentRoom.roles || {};
+      const filtered = ROLES.filter(role => currentFilter === "all" || role.team === currentFilter);
+      document.getElementById("role-picker").innerHTML = filtered.map(role => {
+        const count = r[role.id] || 0;
+        return `
+          <div class="role-item ${count > 0 ? "active" : ""}">
+            <div class="between">
+              <div><strong>${role.name}</strong> <span class="tag tag-${role.team}">${TEAM_LABEL[role.team]}</span></div>
+              <div class="counter">
+                <button onclick="changeRole('${role.id}', -1)">-</button>
+                <span>${count}</span>
+                <button onclick="changeRole('${role.id}', 1)">+</button>
+              </div>
+            </div>
+            <div class="role-mission">${role.desc}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const isHost = currentRoom.hostId === myId;
+      const isNarrator = currentRoom.narratorId === myId;
+      const canControl = isController();
+      const players = currentRoom.players || {};
+
+      if (currentRoom.status === "lobby") {
+        showView("lobby");
+        document.getElementById("lbl-code").textContent = roomCode;
+        const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+        document.getElementById("img-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareUrl)}`;
+
+        const pIds = Object.keys(players);
+        const activeCount = getActivePlayerIds().length;
+        const totalRoles = getTotalRoles();
+        document.getElementById("lbl-count").textContent = pIds.length;
+        document.getElementById("lbl-role-status").textContent = `Bài: ${totalRoles}/${activeCount} người chơi`;
+        document.getElementById("lbl-role-status").style.color = totalRoles === activeCount ? "#6ee7b7" : "#fcd34d";
+
+        const modName = currentRoom.narratorId && players[currentRoom.narratorId] ? players[currentRoom.narratorId].name : null;
+        document.getElementById("narrator-hint").textContent = modName
+          ? `Quản trò hiện tại: ${modName} (không nhận bài, điều khiển thảo luận & vote)`
+          : "Chưa bầu Quản trò — Chủ phòng bấm \"Bầu QT\" cạnh tên bất kỳ ai.";
+
+        document.getElementById("lobby-players").innerHTML = pIds.map(id => {
+          const isH = id === currentRoom.hostId;
+          const isMod = id === currentRoom.narratorId;
+          const badges = [
+            isH ? `<span class="tag tag-villager">Chủ phòng</span>` : "",
+            isMod ? `<span class="tag tag-mod">Quản trò</span>` : ""
+          ].join(" ");
+          let actions = "";
+          if (isHost) {
+            const modBtn = isMod
+              ? `<button class="btn btn-amber btn-sm" onclick="setNarrator(null)">Hủy QT</button>`
+              : `<button class="btn btn-dark btn-sm" onclick="setNarrator('${id}')">Bầu QT</button>`;
+            const kickBtn = !isH ? `<button class="btn btn-dark btn-sm" onclick="kick('${id}')">Xóa</button>` : "";
+            actions = `<div class="row">${modBtn}${kickBtn}</div>`;
+          }
+          return `<div class="item"><div><strong>${escapeHtml(players[id].name)}</strong> ${badges}</div>${actions}</div>`;
+        }).join("");
+
+        document.getElementById("host-controls").classList.toggle("hidden", !isHost);
+        document.getElementById("guest-role-guide").classList.toggle("hidden", isHost);
+
+        if (isHost) {
+          renderRolePicker();
+        } else {
+          const r = currentRoom.roles || {};
+          const selected = ROLES.filter(role => (r[role.id] || 0) > 0);
+          document.getElementById("guest-roles-list").innerHTML = selected.length
+            ? selected.map(role => `
+                <div class="role-item active">
+                  <div class="between">
+                    <div><strong>${role.name}</strong> <span class="tag tag-${role.team}">${TEAM_LABEL[role.team]}</span></div>
+                    <strong>x${r[role.id]}</strong>
+                  </div>
+                  <div class="role-mission">${role.desc}</div>
+                </div>
+              `).join("")
+            : `<div class="muted">Chủ phòng đang chọn bộ bài...</div>`;
+        }
+      } else {
+        showView("game");
+        document.getElementById("player-card-box").classList.toggle("hidden", isNarrator);
+        document.getElementById("narrator-script-box").classList.toggle("hidden", !isNarrator);
+        document.getElementById("game-host-actions").classList.toggle("hidden", !(isHost || isNarrator));
+        document.getElementById("game-list-title").textContent = isNarrator ? "Bảng Quản Trò (Bấm tên để gạch người chết)" : "Danh sách người chơi";
+        document.getElementById("game-hint").textContent = isNarrator ? "Bạn là Quản trò" : "";
+
+        renderPhase(canControl, isNarrator);
+
+        const activeIds = getActivePlayerIds();
+        document.getElementById("game-players").innerHTML = activeIds.map(id => {
+          const p = players[id];
+          const role = ROLES.find(r => r.id === p.roleId);
+          const roleHtml = isNarrator && role
+            ? `<span class="tag tag-${role.team}">${role.name}</span>`
+            : (p.alive ? `<span class="muted">Còn sống</span>` : `<span class="tag tag-wolf">Đã chết</span>`);
+          const clickAttr = isNarrator ? `onclick="toggleAlive('${id}')" style="cursor:pointer"` : "";
+          return `<div class="item ${p.alive ? "" : "dead"}" ${clickAttr}><span>${escapeHtml(p.name)}</span>${roleHtml}</div>`;
+        }).join("");
+
+        if (isNarrator) {
+          const r = currentRoom.roles || {};
+          const nightRoles = ROLES.filter(role => (r[role.id] || 0) > 0 && role.order > 0).sort((a, b) => a.order - b.order);
+          document.getElementById("narrator-script").innerHTML = nightRoles.length
+            ? nightRoles.map((role, i) => `<div class="script-step"><strong>${i + 1}. Gọi ${role.name}</strong>: ${role.desc}</div>`).join("")
+            : "Ván này không có vai trò hành động ban đêm.";
+        }
+      }
+    }
+
+    // ==================== THẢO LUẬN & VOTE ====================
+    function setQuickTime(inputId, sec) {
+      document.getElementById(inputId).value = sec;
+    }
+
+    function startDiscuss() {
+      const sec = Math.max(10, Number(document.getElementById("inp-discuss-sec").value) || 120);
+      db.ref(`rooms/${roomCode}/phase`).set({
+        type: "discuss",
+        endTime: Date.now() + sec * 1000,
+        votes: null
+      });
+    }
+
+    function addTime(extraSec) {
+      const curEnd = (currentRoom.phase && currentRoom.phase.endTime) || Date.now();
+      const base = Math.max(Date.now(), curEnd);
+      db.ref(`rooms/${roomCode}/phase/endTime`).set(base + extraSec * 1000);
+    }
+
+    function startVote() {
+      const sec = Math.max(10, Number(document.getElementById("inp-vote-sec").value) || 45);
+      db.ref(`rooms/${roomCode}/phase`).set({
+        type: "vote",
+        endTime: Date.now() + sec * 1000,
+        votes: {}
+      });
+    }
+
+    function finishVote() {
+      db.ref(`rooms/${roomCode}/phase/type`).set("vote_result");
+    }
+
+    function resetPhase() {
+      db.ref(`rooms/${roomCode}/phase`).set({ type: "idle", endTime: 0, votes: null });
+    }
+
+    function castVote(targetId) {
+      if (!currentRoom || !currentRoom.phase || currentRoom.phase.type !== "vote") return;
+      if (Date.now() > currentRoom.phase.endTime) return alert("Đã hết giờ bỏ phiếu!");
+      if (myId === currentRoom.narratorId) return;
+      if (!currentRoom.players[myId] || !currentRoom.players[myId].alive) return alert("Người đã chết không thể bỏ phiếu!");
+      db.ref(`rooms/${roomCode}/phase/votes/${myId}`).set(targetId);
+    }
+
+    function eliminateFromVote(targetId) {
+      db.ref(`rooms/${roomCode}/players/${targetId}/alive`).set(false);
+      resetPhase();
+    }
+
+    function renderPhase(canControl, isNarrator) {
+      const phase = currentRoom.phase || { type: "idle" };
+      const banner = document.getElementById("phase-banner");
+      const setupBox = document.getElementById("mod-timer-setup");
+      const votePanel = document.getElementById("vote-panel");
+      const resultPanel = document.getElementById("vote-result-panel");
+      const modCtrl = document.getElementById("phase-mod-controls");
+      const timerEl = document.getElementById("timer-display");
+      const players = currentRoom.players || {};
+      const aliveIds = getAlivePlayerIds();
+
+      setupBox.classList.toggle("hidden", !(canControl && phase.type === "idle"));
+      banner.classList.toggle("hidden", phase.type === "idle");
+      banner.classList.toggle("vote-mode", phase.type === "vote" || phase.type === "vote_result");
+      votePanel.classList.add("hidden");
+      resultPanel.classList.add("hidden");
+      modCtrl.classList.toggle("hidden", !canControl);
+
+      if (phase.type === "discuss") {
+        timerEl.classList.remove("hidden");
+        document.getElementById("phase-title").textContent = "💬 ĐANG THẢO LUẬN";
+        document.getElementById("phase-sub").textContent = "Ban ngày";
+        document.getElementById("phase-desc").textContent = "Cả làng thảo luận tìm Ma Sói. Quản trò có thể dừng bất cứ lúc nào.";
+        if (canControl) {
+          modCtrl.innerHTML = `
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="addTime(30)">+30 giây</button>
+            <button class="btn btn-amber btn-sm" style="flex:2" onclick="startVote()">⏹️ Dừng &amp; Mở Vote</button>
+            <button class="btn btn-dark btn-sm" onclick="resetPhase()">Hủy</button>
+          `;
+        }
+      } else if (phase.type === "vote") {
+        timerEl.classList.remove("hidden");
+        const votes = phase.votes || {};
+        const votedCount = Object.keys(votes).length;
+        document.getElementById("phase-title").textContent = "🗳️ ĐANG BỎ PHIẾU";
+        document.getElementById("phase-sub").textContent = `${votedCount}/${aliveIds.length} đã vote`;
+        document.getElementById("phase-desc").textContent = "Chọn 1 người để loại hoặc chọn Bỏ phiếu trắng trước khi hết giờ.";
+
+        const myAlive = !isNarrator && players[myId] && players[myId].alive;
+        if (myAlive) {
+          votePanel.classList.remove("hidden");
+          const myChoice = votes[myId] || null;
+          const playerBtns = aliveIds.map(id => {
+            const selected = myChoice === id ? "selected" : "";
+            return `<button class="vote-btn ${selected}" onclick="castVote('${id}')">
+              <span>${escapeHtml(players[id].name)} ${id === myId ? "(Bạn)" : ""}</span>
+              <span>${selected ? "✅ Đã chọn" : "Vote loại"}</span>
+            </button>`;
+          }).join("");
+          const blankSelected = myChoice === "BLANK" ? "selected" : "";
+          const blankBtn = `<button class="vote-btn blank-btn ${blankSelected}" onclick="castVote('BLANK')">
+            <span>⬜ Bỏ phiếu trắng (Không loại ai)</span>
+            <span>${blankSelected ? "✅ Đã chọn" : "Chọn"}</span>
+          </button>`;
+          votePanel.innerHTML = playerBtns + blankBtn;
+        } else {
+          votePanel.classList.remove("hidden");
+          votePanel.innerHTML = `<div class="muted">${isNarrator ? "Bạn là Quản trò — đang chờ người chơi bỏ phiếu..." : "Bạn đã chết nên chỉ có thể theo dõi."}</div>`;
+        }
+
+        if (canControl) {
+          modCtrl.innerHTML = `
+            <button class="btn btn-dark btn-sm" onclick="addTime(15)">+15s</button>
+            <button class="btn btn-green btn-sm" style="flex:1" onclick="finishVote()">📊 Chốt &amp; Công bố kết quả</button>
+          `;
+        }
+      } else if (phase.type === "vote_result") {
+        timerEl.classList.add("hidden");
+        document.getElementById("phase-title").textContent = "📊 KẾT QUẢ BỎ PHIẾU";
+        const votes = phase.votes || {};
+        const tally = {};
+        const votersByTarget = {};
+        Object.entries(votes).forEach(([voterId, targetId]) => {
+          tally[targetId] = (tally[targetId] || 0) + 1;
+          if (!votersByTarget[targetId]) votersByTarget[targetId] = [];
+          votersByTarget[targetId].push(players[voterId] ? players[voterId].name : "?");
+        });
+
+        const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+        document.getElementById("phase-sub").textContent = `${Object.keys(votes).length} phiếu`;
+
+        let topPlayerId = null;
+        let summaryText = "Không có ai bị loại (chưa có phiếu).";
+        if (sorted.length > 0) {
+          const [topId, topCount] = sorted[0];
+          const isTie = sorted.length > 1 && sorted[1][1] === topCount;
+          if (isTie) {
+            summaryText = `Hòa phiếu (${topCount} phiếu) — Không ai bị treo cổ!`;
+          } else if (topId === "BLANK") {
+            summaryText = `Phiếu trắng thắng (${topCount} phiếu) — Không ai bị treo cổ!`;
+          } else {
+            topPlayerId = topId;
+            summaryText = `${players[topId] ? players[topId].name : "?"} nhận nhiều phiếu nhất (${topCount} phiếu)!`;
+          }
+        }
+        document.getElementById("phase-desc").textContent = summaryText;
+
+        resultPanel.classList.remove("hidden");
+        resultPanel.innerHTML = sorted.length
+          ? sorted.map(([tid, cnt]) => {
+              const label = tid === "BLANK" ? "⬜ Phiếu trắng" : escapeHtml(players[tid] ? players[tid].name : "Đã rời");
+              const who = votersByTarget[tid].map(escapeHtml).join(", ");
+              return `<div class="item" style="flex-direction:column; align-items:stretch; gap:4px">
+                <div class="between"><strong>${label}</strong><span class="tag tag-solo">${cnt} phiếu</span></div>
+                <div class="muted" style="font-size:12px">Bởi: ${who}</div>
+              </div>`;
+            }).join("")
+          : `<div class="muted" style="text-align:center">Chưa có ai bỏ phiếu.</div>`;
+
+        if (canControl) {
+          const killBtn = topPlayerId
+            ? `<button class="btn btn-red btn-sm" style="flex:1" onclick="eliminateFromVote('${topPlayerId}')">⚰️ Treo cổ ${escapeHtml(players[topPlayerId].name)}</button>`
+            : "";
+          modCtrl.innerHTML = `
+            ${killBtn}
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="resetPhase()">Xong / Đóng</button>
+          `;
+        }
+      }
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      if (!currentRoom || !currentRoom.phase) return;
+      const { type, endTime } = currentRoom.phase;
+      if (type !== "discuss" && type !== "vote") return;
+      const remainMs = Math.max(0, (endTime || 0) - Date.now());
+      const totalSec = Math.ceil(remainMs / 1000);
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      const el = document.getElementById("timer-display");
+      el.textContent = totalSec > 0 ? `${mm}:${ss}` : "HẾT GIỜ!";
+      el.classList.toggle("urgent", totalSec <= 10);
+    }
+    setInterval(updateTimerDisplay, 250);
+
+    // ==================== CÁC HÀM QUẢN LÝ PHÒNG ====================
+    function setNarrator(uid) { db.ref(`rooms/${roomCode}/narratorId`).set(uid); }
+    function changeRole(roleId, delta) {
+      const cur = (currentRoom.roles && currentRoom.roles[roleId]) || 0;
+      db.ref(`rooms/${roomCode}/roles/${roleId}`).set(Math.max(0, cur + delta));
+    }
+
+    function autoBalance() {
+      const n = getActivePlayerIds().length;
+      if (n < 4) return alert("Cần ít nhất 4 người chơi (không tính Quản trò) để cân bằng!");
+      const wolves = Math.max(1, Math.floor(n / 3.5));
+      const seer = 1, guard = n >= 5 ? 1 : 0, witch = n >= 7 ? 1 : 0, hunter = n >= 9 ? 1 : 0;
+      const villagers = Math.max(0, n - (wolves + seer + guard + witch + hunter));
+      const nextRoles = {};
+      ROLES.forEach(r => nextRoles[r.id] = 0);
+      Object.assign(nextRoles, { wolf: wolves, seer, guard, witch, hunter, villager: villagers });
+      db.ref(`rooms/${roomCode}/roles`).set(nextRoles);
+    }
+
+    function kick(uid) {
+      if (currentRoom.narratorId === uid) db.ref(`rooms/${roomCode}/narratorId`).set(null);
+      db.ref(`rooms/${roomCode}/players/${uid}`).remove();
+    }
+
+    async function startGame() {
+      const activeIds = getActivePlayerIds();
+      const deck = [];
+      ROLES.forEach(r => {
+        const count = (currentRoom.roles && currentRoom.roles[r.id]) || 0;
+        for (let i = 0; i < count; i++) deck.push(r.id);
+      });
+      if (activeIds.length === 0) return alert("Chưa có người chơi nào!");
+      if (deck.length !== activeIds.length) {
+        return alert(`Số lá bài (${deck.length}) chưa khớp số người chơi (${activeIds.length}). Bấm "Tự cân bằng" hoặc chỉnh lại số bài!`);
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      const updates = { status: "playing", phase: { type: "idle", endTime: 0, votes: null } };
+      activeIds.forEach((id, idx) => {
+        updates[`players/${id}/roleId`] = deck[idx];
+        updates[`players/${id}/alive`] = true;
+      });
+      await db.ref("rooms/" + roomCode).update(updates);
+    }
+
+    function backToLobby() {
+      db.ref("rooms/" + roomCode).update({ status: "lobby", phase: { type: "idle", endTime: 0, votes: null } });
+    }
+
+    function toggleAlive(uid) {
+      const cur = currentRoom.players[uid].alive;
+      db.ref(`rooms/${roomCode}/players/${uid}/alive`).set(!cur);
+    }
+
+    function copyLink() {
+      const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+      navigator.clipboard.writeText(url).then(() => alert("Đã copy link phòng!")).catch(() => prompt("Copy link này:", url));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Nhấn giữ để xem vai (tương thích cảm ứng iPhone)
+    const peekCard = document.getElementById("peek-card");
+    function showRoleCard(e) {
+      e.preventDefault();
+      if (!currentRoom || !currentRoom.players[myId]) return;
+      const role = ROLES.find(r => r.id === currentRoom.players[myId].roleId);
+      if (!role) return;
+      peekCard.className = `peek-card revealed ${role.team}`;
+      peekCard.innerHTML = `
+        <span class="tag tag-${role.team}">${TEAM_LABEL[role.team]}</span>
+        <h2 class="role-title">${role.name}</h2>
+        <p class="role-desc">${role.desc}</p>
+      `;
+    }
+    function hideRoleCard() {
+      peekCard.className = "peek-card";
+      peekCard.innerHTML = `
+        <div style="font-size:2.2rem">👁️</div>
+        <strong>NHẤN GIỮ ĐỂ XEM VAI</strong>
+        <div class="muted">Thả tay ra sẽ tự ẩn để chống liếc màn hình</div>
+      `;
+    }
+    peekCard.addEventListener("pointerdown", showRoleCard);
+    peekCard.addEventListener("pointerup", hideRoleCard);
+    peekCard.addEventListener("pointerleave", hideRoleCard);
+    peekCard.addEventListener("pointercancel", hideRoleCard);
+  </script>
+</body>
+</html>
