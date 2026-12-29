@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ma Sói Online — Full 34 Vai</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1c2230;
+      --border: #262e40;
+      --text: #f3f5f9;
+      --muted: #8b95ab;
+      --wolf: #ef4444;
+      --villager: #10b981;
+      --solo: #f59e0b;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; padding: 16px;
+    }
+    .app { width: 100%; max-width: 460px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .header { text-align: center; padding: 6px 0 2px; }
+    .header h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.5px; }
+    .header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 15.5px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+      color: #fff; background: var(--accent);
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.9; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-dark { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+    .btn-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .wrap { flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hidden { display: none !important; }
+    .code-badge {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: 4px; color: #a5b4fc;
+      background: var(--card-2); padding: 8px 16px; border-radius: 12px; border: 1px dashed var(--accent);
+    }
+    .qr-wrap { text-align: center; background: #fff; padding: 10px; border-radius: 12px; width: fit-content; margin: 0 auto; }
+    .qr-wrap img { display: block; width: 165px; height: 165px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .item.dead { opacity: 0.55; border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.06); }
+    .item.dead .p-name { text-decoration: line-through; color: #fca5a5; }
+    .dead-x {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px; background: #dc2626; color: #fff;
+      font-weight: 900; font-size: 13px; margin-right: 6px;
+    }
+    .role-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .role-item.active { border-color: rgba(99,102,241,0.65); background: #1e2438; }
+    .role-mission { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 99px; text-transform: uppercase;
+      display: inline-block; vertical-align: middle;
+    }
+    .tag-wolf { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .tag-villager { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .tag-solo { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .tag-mod { background: rgba(99,102,241,0.22); color: #c7d2fe; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      flex: 1; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-align: center;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .counter { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .counter button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .counter span { min-width: 18px; text-align: center; font-weight: 700; font-size: 14px; }
+
+    /* Thẻ bài nhấn giữ */
+    .peek-card {
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation; cursor: pointer;
+      min-height: 200px; border-radius: 18px; padding: 20px 18px;
+      border: 2px dashed var(--border); background: linear-gradient(145deg, #161b28, #0f131d);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 8px; transition: all 0.15s ease;
+    }
+    .peek-card.revealed { border-style: solid; border-color: var(--accent); background: #181e2e; }
+    .peek-card.revealed.wolf { border-color: var(--wolf); background: rgba(239,68,68,0.08); }
+    .peek-card.revealed.villager { border-color: var(--villager); background: rgba(16,185,129,0.08); }
+    .peek-card.revealed.solo { border-color: var(--solo); background: rgba(245,158,11,0.08); }
+    .role-title { font-size: 1.6rem; font-weight: 800; margin: 0; }
+    .role-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.45; margin: 0; }
+    .ally-box {
+      margin-top: 4px; padding: 7px 12px; border-radius: 10px;
+      background: rgba(239,68,68,0.16); color: #fecaca; font-size: 0.82rem; font-weight: 600;
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    /* Bảng Đêm, Thợ Săn & Chiến thắng */
+    .night-box {
+      background: linear-gradient(155deg, #12172a, #0c101d);
+      border: 1px solid #4338ca; border-radius: 16px; padding: 15px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .alert-box {
+      background: linear-gradient(155deg, #2b161a, #141822);
+      border: 2px solid var(--wolf); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .win-box {
+      background: linear-gradient(155deg, #29200e, #141822);
+      border: 2px solid var(--solo); border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .night-wake-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .night-wake-btn.active { background: var(--accent); border-color: #818cf8; color: #fff; box-shadow: 0 0 12px rgba(99,102,241,0.4); }
+    .action-btn {
+      width: 100%; text-align: left; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 14px; font-size: 14.5px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .action-btn.selected { border-color: var(--wolf); background: rgba(239,68,68,0.18); color: #fecaca; }
+    .action-btn.selected-green { border-color: var(--villager); background: rgba(16,185,129,0.18); color: #a7f3d0; }
+    .action-btn.selected-amber { border-color: var(--solo); background: rgba(245,158,11,0.18); color: #fde68a; }
+    .info-pill {
+      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.45;
+    }
+
+    /* Đồng hồ thảo luận & Vote */
+    .timer-banner {
+      background: linear-gradient(145deg, #1a2136, #121726);
+      border: 1px solid var(--accent); border-radius: 16px; padding: 16px;
+      text-align: center; display: flex; flex-direction: column; gap: 8px;
+    }
+    .timer-banner.vote-mode { border-color: var(--solo); background: linear-gradient(145deg, #271f14, #141822); }
+    .timer-banner.morning-mode { border-color: var(--wolf); background: linear-gradient(145deg, #281519, #141822); }
+    .timer-digits { font-size: 2.5rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .timer-digits.urgent { color: #f87171; }
+    .input-mini { width: 84px !important; padding: 8px 10px !important; text-align: center; font-weight: 700; }
+    footer { margin-top: 20px; padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>🐺 MA SÓI ONLINE</h1>
+      <p>Full 34 vai trò • Gọi đêm tự động • Thảo luận &amp; Vote</p>
+    </div>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <div id="view-home" class="box">
+      <input id="inp-name" type="text" maxlength="18" placeholder="Nhập tên của bạn (VD: Minh Kha)" />
+      <button class="btn" onclick="createRoom()">Tạo phòng mới (Làm Chủ phòng)</button>
+      <div class="muted" style="text-align:center">— hoặc vào phòng bạn bè —</div>
+      <div class="row">
+        <input id="inp-code" type="text" maxlength="6" placeholder="Mã phòng (VD: A7K2)" style="text-transform:uppercase" />
+        <button class="btn btn-green" style="width:120px" onclick="joinRoom()">Vào</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: PHÒNG CHỜ -->
+    <div id="view-lobby" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="box" style="align-items:center">
+        <div class="muted">MÃ PHÒNG — Đưa QR cho cả lớp quét</div>
+        <div id="lbl-code" class="code-badge">----</div>
+        <div class="qr-wrap"><img id="img-qr" alt="QR vào phòng" /></div>
+        <button class="btn btn-dark" onclick="copyLink()">Sao chép link phòng</button>
+      </div>
+
+      <div class="box">
+        <div class="between">
+          <strong>Thành viên (<span id="lbl-count">0</span>)</strong>
+          <span class="muted" id="lbl-role-status"></span>
+        </div>
+        <div class="muted" id="narrator-hint"></div>
+        <div id="lobby-players" class="list"></div>
+      </div>
+
+      <div id="host-controls" class="box hidden">
+        <div class="between">
+          <strong>Chọn bộ bài (34 vai)</strong>
+          <button class="btn btn-dark btn-sm" onclick="autoBalance()">Tự cân bằng</button>
+        </div>
+        <input id="inp-role-search" type="search" placeholder="🔍 Tìm nhanh vai trò (VD: Sát nhân, Thị trưởng...)" oninput="renderRolePicker()" />
+        <div class="tabs" id="role-tabs">
+          <button class="tab active" onclick="setFilter('all')">Tất cả</button>
+          <button class="tab" onclick="setFilter('wolf')">Sói (7)</button>
+          <button class="tab" onclick="setFilter('villager')">Dân (20)</button>
+          <button class="tab" onclick="setFilter('solo')">Solo (7)</button>
+        </div>
+        <div id="role-picker" class="list" style="max-height:380px; overflow-y:auto; padding-right:2px"></div>
+        <button class="btn btn-green" onclick="startGame()">Bắt đầu &amp; Chia bài</button>
+      </div>
+
+      <div id="guest-role-guide" class="box hidden">
+        <strong>Bộ bài ván này &amp; Hướng dẫn nhiệm vụ</strong>
+        <div id="guest-roles-list" class="list"></div>
+      </div>
+
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+
+    <!-- MÀN HÌNH 3: ĐANG CHƠI -->
+    <div id="view-game" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+      <div id="winner-panel" class="win-box hidden"></div>
+      <div id="hunter-panel" class="alert-box hidden"></div>
+      <div id="night-panel" class="night-box hidden"></div>
+
+      <div id="phase-banner" class="timer-banner hidden">
+        <div class="between">
+          <strong id="phase-title">💬 ĐANG THẢO LUẬN</strong>
+          <span class="tag tag-mod" id="phase-sub"></span>
+        </div>
+        <div id="timer-display" class="timer-digits">02:00</div>
+        <div id="phase-desc" class="muted"></div>
+        <div id="vote-panel" class="list hidden" style="margin-top:6px"></div>
+        <div id="vote-result-panel" class="list hidden" style="margin-top:6px; text-align:left"></div>
+        <div id="phase-mod-controls" class="row hidden" style="margin-top:6px; flex-wrap:wrap"></div>
+      </div>
+
+      <div id="mod-control-hub" class="box hidden">
+        <strong>🎛️ Bảng điều khiển Quản trò</strong>
+        <div id="mod-status-flags" class="muted hidden"></div>
+        <button class="btn" style="background:#4338ca" onclick="startNight()">🌙 Bắt đầu Ban Đêm (Gọi từng vai)</button>
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:10px">
+          <div class="between">
+            <span class="muted">Thảo luận (giây)</span>
+            <input id="inp-discuss-sec" type="number" min="10" max="900" value="120" class="input-mini" />
+          </div>
+          <div class="row">
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 60)">1p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 120)">2p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 180)">3p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 300)">5p</button>
+          </div>
+          <div class="between">
+            <span class="muted">Quyết định Vote (giây)</span>
+            <input id="inp-vote-sec" type="number" min="10" max="300" value="45" class="input-mini" />
+          </div>
+          <div class="row">
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 30)">30s</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 45)">45s</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 60)">60s</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="startDiscuss()">💬 Thảo luận</button>
+            <button class="btn btn-amber" style="width:140px" onclick="startVote()">🗳️ Vote luôn</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="player-card-box" class="box hidden">
+        <div id="peek-card" class="peek-card" oncontextmenu="return false;">
+          <div style="font-size:2.2rem">👁️</div>
+          <strong>NHẤN GIỮ ĐỂ XEM VAI</strong>
+          <div class="muted">Thả tay ra sẽ tự ẩn để chống liếc màn hình</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="between">
+          <strong id="game-list-title">Danh sách trong ván</strong>
+          <span class="muted" id="game-hint"></span>
+        </div>
+        <div id="game-players" class="list"></div>
+      </div>
+
+      <div id="game-host-actions" class="row hidden">
+        <button class="btn btn-green" onclick="startGame()">Chia ván mới</button>
+        <button class="btn btn-dark" onclick="backToLobby()">Về phòng chờ</button>
+      </div>
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+  </div>
+
+  <footer>dev &amp; Copyright by KhaDev</footer>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAR5Vf6shrj0SxLwXmVBKRn53jWiiG803U",
+      authDomain: "masoi-lop.firebaseapp.com",
+      databaseURL: "https://masoi-lop-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "masoi-lop",
+      storageBucket: "masoi-lop.firebasestorage.app",
+      messagingSenderId: "569760074852",
+      appId: "1:569760074852:web:b820cf86fa6d883c462371"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const ROLES = [
+      // ===== PHE SÓI (7) =====
+      { id: "wolf", name: "Ma Sói", team: "wolf", desc: "Mỗi đêm thức dậy cùng đồng đội chọn cắn 1 người. Ban ngày giả làm dân để đánh lạc hướng." },
+      { id: "alpha", name: "Sói Trùm", team: "wolf", desc: "Thủ lĩnh Phe Sói. Thức dậy cùng đàn sói và có quyền quyết định mục tiêu cuối cùng." },
+      { id: "cursed_wolf", name: "Sói Nguyền", team: "wolf", desc: "Phe Sói. Duy nhất 1 lần trong ván có thể nguyền người bị cắn biến thành Ma Sói." },
+      { id: "wolf_seer", name: "Sói Tiên Tri", team: "wolf", desc: "Phe Sói. Mỗi đêm được soi 1 người để xem người đó có chức năng gì." },
+      { id: "wolf_cub", name: "Sói Con", team: "wolf", desc: "Phe Sói. Nếu Sói Con chết, đêm tiếp theo đàn Sói được cắn 2 người." },
+      { id: "stealth_wolf", name: "Sói Ẩn Mình", team: "wolf", desc: "Phe Sói. Thức dậy cắn cùng đàn Sói nhưng khi Tiên Tri soi sẽ hiện ra là Phe Dân." },
+      { id: "minion", name: "Kẻ Phản Bội", team: "wolf", desc: "Phe Sói. Biết mặt toàn bộ Ma Sói nhưng không dậy cắn ban đêm và Tiên Tri soi ra Phe Dân." },
+
+      // ===== PHE DÂN (20) =====
+      { id: "seer", name: "Tiên Tri", team: "villager", desc: "Mỗi đêm soi 1 người để biết người đó thuộc Phe Sói hay Phe Dân." },
+      { id: "guard", name: "Bảo Vệ", team: "villager", desc: "Mỗi đêm bảo vệ 1 người khỏi bị Sói cắn (không bảo vệ 1 người 2 đêm liên tiếp)." },
+      { id: "witch", name: "Phù Thủy", team: "villager", desc: "Có 1 bình cứu (cứu người vừa bị Sói cắn) và 1 bình độc (giết 1 người bất kỳ)." },
+      { id: "hunter", name: "Thợ Săn", team: "villager", desc: "Khi chết có quyền bắn kéo theo 1 người khác chết cùng ngay lập tức." },
+      { id: "cupid", name: "Cupid", team: "villager", desc: "Đêm đầu tiên ghép đôi 2 người yêu nhau. Nếu 1 người chết, người kia chết theo." },
+      { id: "elder", name: "Già Làng", team: "villager", desc: "Có 2 mạng trước Sói cắn. Nếu bị Dân treo cổ hoặc trúng độc, cả làng mất chức năng." },
+      { id: "silencer", name: "Pháp Sư Câm", team: "villager", desc: "Mỗi đêm chọn khóa miệng 1 người khiến sáng hôm sau không được nói chuyện." },
+      { id: "half_wolf", name: "Bán Sói", team: "villager", desc: "Ban đầu là Phe Dân. Nếu bị Sói cắn sẽ không chết mà biến thành Ma Sói từ đêm sau." },
+      { id: "mayor", name: "Thị Trưởng", team: "villager", desc: "Phe Dân. Phiếu bỏ treo cổ ban ngày của Thị Trưởng tự động được tính x2." },
+      { id: "rusty_knight", name: "Hiệp Sĩ Gỉ Sét", team: "villager", desc: "Phe Dân. Nếu bị Ma Sói cắn chết trong đêm, 1 con Sói sẽ tự động nhiễm uốn ván chết theo." },
+      { id: "detective", name: "Thám Tử", team: "villager", desc: "M
