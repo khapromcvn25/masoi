@@ -1,0 +1,3331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ma Sói Online — Full 37 Vai</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1c2230;
+      --border: #262e40;
+      --text: #f3f5f9;
+      --muted: #8b95ab;
+      --wolf: #ef4444;
+      --villager: #10b981;
+      --solo: #f59e0b;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; padding: 14px;
+    }
+    .app { width: 100%; max-width: 460px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .header { text-align: center; padding: 4px 0; }
+    .header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+    .header p { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px;
+    }
+    input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 15px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 11px 13px; border: none; border-radius: 12px; font-size: 14.5px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+      color: #fff; background: var(--accent);
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-dark { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { width: auto; padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .wrap { flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hidden { display: none !important; }
+    .code-badge {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: 4px; color: #a5b4fc;
+      background: var(--card-2); padding: 8px 16px; border-radius: 12px; border: 1px dashed var(--accent);
+    }
+    .qr-wrap { text-align: center; background: #fff; padding: 10px; border-radius: 12px; width: fit-content; margin: 0 auto; }
+    .qr-wrap img { display: block; width: 165px; height: 165px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .item.dead { opacity: 0.55; border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.06); }
+    .item.dead .p-name { text-decoration: line-through; color: #fca5a5; }
+    .dead-x {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px; background: #dc2626; color: #fff;
+      font-weight: 900; font-size: 13px; margin-right: 6px; flex-shrink: 0;
+    }
+    .role-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .role-item.active { border-color: rgba(99,102,241,0.65); background: #1e2438; }
+    .role-mission { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 99px; text-transform: uppercase;
+      display: inline-block; vertical-align: middle; white-space: nowrap;
+    }
+    .tag-wolf { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .tag-villager { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .tag-solo { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .tag-mod { background: rgba(99,102,241,0.22); color: #c7d2fe; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      flex: 1; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-align: center;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab.wolf-tab.active { background: #dc2626; border-color: #ef4444; }
+    .counter { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .counter button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .counter span { min-width: 18px; text-align: center; font-weight: 700; font-size: 14px; }
+
+    /* THANH TRẠNG THÁI LƯỢT GHIM TRÊN CÙNG */
+    .turn-bar {
+      position: sticky; top: 8px; z-index: 60;
+      background: rgba(17, 22, 36, 0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--accent); border-radius: 14px; padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 7px;
+    }
+    .turn-bar.night { border-color: #6366f1; }
+    .turn-bar.day { border-color: #10b981; }
+    .turn-bar.vote { border-color: #f59e0b; }
+    .turn-bar.defense { border-color: #ef4444; }
+    .turn-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .turn-pills::-webkit-scrollbar { display: none; }
+    .turn-pill {
+      font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 99px;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
+    }
+    .turn-pill.now { background: var(--accent); color: #fff; border-color: #818cf8; }
+    .sfx-chip {
+      padding: 4px 8px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .sfx-chip.off { opacity: 0.5; }
+
+    /* THÔNG BÁO SỐ SÓI CÒN SỐNG & BANNER ẨN DANH */
+    .wolf-alert {
+      background: linear-gradient(145deg, rgba(220,38,38,0.22), rgba(20,24,34,0.95));
+      border: 1.5px solid var(--wolf); border-radius: 14px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .anon-banner {
+      background: rgba(99,102,241,0.16); border: 1px solid rgba(129,140,248,0.45);
+      border-radius: 12px; padding: 9px 12px; font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* THẺ BÀI NHẤN GIỮ */
+    .peek-card {
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation; cursor: pointer;
+      min-height: 195px; border-radius: 18px; padding: 20px 18px;
+      border: 2px dashed var(--border); background: linear-gradient(145deg, #161b28, #0f131d);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 8px; transition: all 0.15s ease;
+    }
+    .peek-card.revealed { border-style: solid; border-color: var(--accent); background: #181e2e; }
+    .peek-card.revealed.wolf { border-color: var(--wolf); background: rgba(239,68,68,0.08); }
+    .peek-card.revealed.villager { border-color: var(--villager); background: rgba(16,185,129,0.08); }
+    .peek-card.revealed.solo { border-color: var(--solo); background: rgba(245,158,11,0.08); }
+    .role-title { font-size: 1.55rem; font-weight: 800; margin: 0; }
+    .role-desc { font-size: 0.87rem; color: var(--muted); line-height: 1.45; margin: 0; }
+    .ally-box {
+      margin-top: 4px; padding: 7px 12px; border-radius: 10px;
+      background: rgba(239,68,68,0.16); color: #fecaca; font-size: 0.82rem; font-weight: 600;
+    }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+
+    /* BẢNG ĐÊM, THỢ SĂN, CHIẾN THẮNG, LẬT BÀI */
+    .night-box {
+      background: linear-gradient(155deg, #12172a, #0c101d);
+      border: 1px solid #4338ca; border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .alert-box {
+      background: linear-gradient(155deg, #2b161a, #141822);
+      border: 2px solid var(--wolf); border-radius: 16px; padding: 15px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .win-box {
+      background: linear-gradient(155deg, #29200e, #141822);
+      border: 2px solid var(--solo); border-radius: 16px; padding: 17px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .reveal-box {
+      background: linear-gradient(155deg, #181f33, #111624);
+      border: 1.5px solid #818cf8; border-radius: 16px; padding: 15px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .timeline-card {
+      background: #0e1320; border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.82rem; line-height: 1.5;
+    }
+    .night-wake-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .night-wake-btn.active { background: var(--accent); border-color: #818cf8; color: #fff; box-shadow: 0 0 12px rgba(99,102,241,0.4); }
+    .action-btn {
+      width: 100%; text-align: left; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14.5px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .action-btn.selected { border-color: var(--wolf); background: rgba(239,68,68,0.18); color: #fecaca; }
+    .action-btn.selected-green { border-color: var(--villager); background: rgba(16,185,129,0.18); color: #a7f3d0; }
+    .action-btn.selected-amber { border-color: var(--solo); background: rgba(245,158,11,0.18); color: #fde68a; }
+    .info-pill {
+      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.45;
+    }
+    .tally-bar {
+      display: flex; gap: 8px; justify-content: center; font-size: 0.9rem; font-weight: 700;
+      padding: 8px 10px; border-radius: 10px; background: rgba(15,19,29,0.75); border: 1px solid var(--border);
+    }
+
+    /* SỔ TAY NGHI PHẠM CÁ NHÂN */
+    .note-btn {
+      padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: #131824; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .note-btn.n-trust { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .note-btn.n-sus { background: rgba(245,158,11,0.18); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .note-btn.n-wolf { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+
+    /* ĐỒNG HỒ THẢO LUẬN / VOTE / BIỆN HỘ */
+    .timer-banner {
+      background: linear-gradient(145deg, #1a2136, #121726);
+      border: 1px solid var(--accent); border-radius: 16px; padding: 15px;
+      text-align: center; display: flex; flex-direction: column; gap: 8px;
+    }
+    .timer-banner.vote-mode { border-color: var(--solo); background: linear-gradient(145deg, #271f14, #141822); }
+    .timer-banner.morning-mode { border-color: var(--wolf); background: linear-gradient(145deg, #281519, #141822); }
+    .timer-digits { font-size: 2.4rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .timer-digits.urgent { color: #f87171; }
+    .input-mini { width: 84px !important; padding: 8px 10px !important; text-align: center; font-weight: 700; }
+
+    /* VOICE CHAT & CHAT CHUNG */
+    .voice-box {
+      background: linear-gradient(145deg, #141c2c, #111520);
+      border: 1px solid #2b3a55; border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .mic-live { background: #059669 !important; box-shadow: 0 0 14px rgba(16,185,129,0.45); }
+    .meter-track {
+      width: 100%; height: 7px; border-radius: 99px; background: #0d121d;
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #34d399, #f59e0b);
+      transition: width 0.08s linear;
+    }
+    .chat-messages {
+      height: 210px; overflow-y: auto; background: #0e121b; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .chat-msg { font-size: 0.86rem; line-height: 1.4; word-break: break-word; }
+    .chat-msg .who { font-weight: 700; margin-right: 5px; }
+    .chat-msg.mod-msg .who { color: #a5b4fc; }
+    .chat-msg.wolf-msg .who { color: #f87171; }
+    .chat-msg.dead-msg .who { color: #fca5a5; }
+    .chat-msg.me-msg .who { color: #6ee7b7; }
+    #voice-audio-container {
+      position: fixed; width: 1px; height: 1px; opacity: 0.01;
+      pointer-events: none; bottom: 0; left: 0; overflow: hidden;
+    }
+    footer { margin-top: 18px; padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>🐺 MA SÓI ONLINE</h1>
+      <p>37 vai trò • Tên ẩn danh • Voice &amp; Chat</p>
+    </div>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <div id="view-home" class="box">
+      <input id="inp-name" type="text" maxlength="18" placeholder="Nhập tên của bạn (VD: Minh Kha)" />
+      <button id="btn-create" class="btn" onclick="createRoom()">Tạo phòng mới (Làm Chủ phòng)</button>
+      <div class="muted" style="text-align:center">— hoặc vào phòng bạn bè —</div>
+      <div class="row">
+        <input id="inp-code" type="text" maxlength="6" placeholder="Mã phòng (VD: A7K2)" style="text-transform:uppercase" />
+        <button id="btn-join" class="btn btn-green" style="width:120px" onclick="joinRoom()">Vào</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: PHÒNG CHỜ -->
+    <div id="view-lobby" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="box" style="align-items:center">
+        <div class="muted">MÃ PHÒNG — Đưa QR cho cả lớp quét</div>
+        <div id="lbl-code" class="code-badge">----</div>
+        <div class="qr-wrap"><img id="img-qr" alt="QR vào phòng" /></div>
+        <button class="btn btn-dark" onclick="copyLink()">Sao chép link phòng</button>
+      </div>
+
+      <div class="box">
+        <div class="between">
+          <strong>Thành viên (<span id="lbl-count">0</span>)</strong>
+          <span class="muted" id="lbl-role-status"></span>
+        </div>
+        <div class="muted" id="narrator-hint"></div>
+        <!-- Nút bật/tắt tên ẩn danh ngay trong phòng chờ -->
+        <div id="lobby-anon-controls" class="row hidden">
+          <button id="btn-lobby-anon" class="btn btn-dark btn-sm" style="flex:1" onclick="toggleAnonymousMode()">🎭 Tên ẩn danh: TẮT</button>
+          <button id="btn-lobby-reroll" class="btn btn-amber btn-sm hidden" onclick="rerollAliases()">🎲 Đổi tên</button>
+        </div>
+        <div id="lobby-my-alias" class="anon-banner hidden"></div>
+        <div id="lobby-players" class="list"></div>
+      </div>
+
+      <div id="host-controls" class="box hidden">
+        <div class="between">
+          <strong>Chọn bộ bài (37 vai)</strong>
+          <button class="btn btn-dark btn-sm" onclick="autoBalance()">Tự cân bằng</button>
+        </div>
+        <input id="inp-role-search" type="search" placeholder="🔍 Tìm nhanh vai (VD: Nguyệt Nữ, Thầy Thôi Miên, Hồ Ly...)" oninput="renderRolePicker()" />
+        <div class="tabs" id="role-tabs">
+          <button class="tab active" onclick="setFilter('all')">Tất cả</button>
+          <button class="tab" onclick="setFilter('wolf')">Sói (7)</button>
+          <button class="tab" onclick="setFilter('villager')">Dân (23)</button>
+          <button class="tab" onclick="setFilter('solo')">Solo (7)</button>
+        </div>
+        <div id="role-picker" class="list" style="max-height:360px; overflow-y:auto; padding-right:2px"></div>
+        <button class="btn btn-green" onclick="startGame()">Bắt đầu &amp; Chia bài</button>
+      </div>
+
+      <div id="guest-role-guide" class="box hidden">
+        <strong>Bộ bài ván này &amp; Hướng dẫn nhiệm vụ</strong>
+        <div id="guest-roles-list" class="list"></div>
+      </div>
+
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+
+    <!-- MÀN HÌNH 3: ĐANG CHƠI -->
+    <div id="view-game" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+
+      <!-- THANH HIỂN THỊ LƯỢT ROLE GHIM TRÊN CÙNG -->
+      <div id="turn-bar" class="turn-bar">
+        <div class="between">
+          <strong id="turn-bar-title" style="font-size:0.92rem">⏳ Chờ Quản trò...</strong>
+          <div class="row" style="gap:5px">
+            <button id="btn-sfx-toggle" class="sfx-chip" onclick="toggleSfx()">🔊 SFX</button>
+            <span id="turn-bar-badge" class="tag tag-mod">Sẵn sàng</span>
+          </div>
+        </div>
+        <div id="turn-bar-pills" class="turn-pills hidden"></div>
+      </div>
+
+      <!-- HIỂN THỊ TÊN ẨN DANH CỦA BẢN THÂN KHI BẬT ẨN DANH -->
+      <div id="game-my-alias" class="anon-banner hidden"></div>
+
+      <!-- THÔNG BÁO KHI SÓI BỊ GIẾT -->
+      <div id="wolf-alert-panel" class="wolf-alert hidden"></div>
+
+      <!-- CHIẾN THẮNG ĐẶC BIỆT & THỢ SĂN -->
+      <div id="winner-panel" class="win-box hidden"></div>
+      <div id="hunter-panel" class="alert-box hidden"></div>
+
+      <!-- BẢNG LẬT BÀI & LỊCH SỬ VÁN ĐẤU CUỐI TRẬN -->
+      <div id="reveal-panel" class="reveal-box hidden"></div>
+
+      <!-- BẢNG BAN ĐÊM -->
+      <div id="night-panel" class="night-box hidden"></div>
+
+      <!-- BẢNG THẢO LUẬN / VOTE / BIỆN HỘ & BIỂU QUYẾT SỐNG CHẾT / KẾT QUẢ ĐÊM -->
+      <div id="phase-banner" class="timer-banner hidden">
+        <div class="between">
+          <strong id="phase-title">💬 ĐANG THẢO LUẬN</strong>
+          <span class="tag tag-mod" id="phase-sub"></span>
+        </div>
+        <div id="timer-display" class="timer-digits">02:00</div>
+        <div id="phase-desc" class="muted"></div>
+        <div id="vote-panel" class="list hidden" style="margin-top:6px"></div>
+        <div id="vote-result-panel" class="list hidden" style="margin-top:6px; text-align:left"></div>
+        <div id="phase-mod-controls" class="row hidden" style="margin-top:6px; flex-wrap:wrap"></div>
+      </div>
+
+      <!-- BẢNG ĐIỀU KHIỂN QUẢN TRÒ -->
+      <div id="mod-control-hub" class="box hidden">
+        <strong>🎛️ Bảng điều khiển Quản trò</strong>
+        <div id="mod-status-flags" class="muted hidden"></div>
+        <button class="btn" style="background:#4338ca" onclick="startNight()">🌙 Bắt đầu Ban Đêm (Gọi từng vai)</button>
+        <div class="row">
+          <button id="btn-game-anon" class="btn btn-dark btn-sm" style="flex:1" onclick="toggleAnonymousMode()">🎭 Tên ẩn danh: TẮT</button>
+          <button id="btn-game-reroll" class="btn btn-amber btn-sm hidden" onclick="rerollAliases()">🎲 Đổi tên</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-dark btn-sm" style="flex:1" onclick="playSfx('howl', true)">🐺 Sói hú</button>
+          <button class="btn btn-dark btn-sm" style="flex:1" onclick="playSfx('morning', true)">☀️ Bình minh</button>
+          <button class="btn btn-dark btn-sm" style="flex:1" onclick="playSfx('gunshot', true)">🔫 Tiếng súng</button>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:10px">
+          <div class="between">
+            <span class="muted">Thảo luận (giây)</span>
+            <input id="inp-discuss-sec" type="number" min="10" max="900" value="120" class="input-mini" />
+          </div>
+          <div class="row">
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 60)">1p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 120)">2p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 180)">3p</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-discuss-sec', 300)">5p</button>
+          </div>
+          <div class="between">
+            <span class="muted">Quyết định Vote (giây)</span>
+            <input id="inp-vote-sec" type="number" min="10" max="300" value="45" class="input-mini" />
+          </div>
+          <div class="row">
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 30)">30s</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 45)">45s</button>
+            <button class="btn btn-dark btn-sm" onclick="setQuickTime('inp-vote-sec', 60)">60s</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="startDiscuss()">💬 Thảo luận</button>
+            <button class="btn btn-amber" style="width:140px" onclick="startVote()">🗳️ Vote luôn</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BẢNG VOICE CHAT (MIC + LOA + KIỂM THỬ) -->
+      <div id="voice-panel" class="voice-box">
+        <div class="between">
+          <strong>🎙️ Voice Chat (Mic &amp; Loa)</strong>
+          <span id="voice-status-tag" class="tag tag-mod">Chưa kết nối</span>
+        </div>
+        <div id="voice-body" class="list"></div>
+      </div>
+
+      <!-- THẺ BÀI NHẤN GIỮ (CHỈ NGƯỜI CHƠI) -->
+      <div id="player-card-box" class="box hidden">
+        <div id="peek-card" class="peek-card" oncontextmenu="return false;">
+          <div style="font-size:2.2rem">👁️</div>
+          <strong>NHẤN GIỮ ĐỂ XEM VAI</strong>
+          <div class="muted">Thả tay ra sẽ tự ẩn để chống liếc màn hình</div>
+        </div>
+      </div>
+
+      <!-- BẢNG CHAT CHUNG (NGƯỜI SỐNG / PHE SÓI / NGƯỜI CHẾT) -->
+      <div id="chat-box" class="box">
+        <div class="between">
+          <strong>💬 Chat Trong Ván</strong>
+          <span id="chat-perm-note" class="muted" style="font-size:11.5px"></span>
+        </div>
+        <div id="chat-tabs" class="tabs">
+          <button id="tab-chat-alive" class="tab active" onclick="switchChatTab('alive')">💬 Người Sống</button>
+          <button id="tab-chat-wolf" class="tab wolf-tab hidden" onclick="switchChatTab('wolf')">🐺 Chat Sói</button>
+          <button id="tab-chat-dead" class="tab hidden" onclick="switchChatTab('dead')">👻 Người Chết</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="muted" style="text-align:center">Chưa có tin nhắn nào...</div>
+        </div>
+        <div id="chat-input-row" class="row">
+          <input id="inp-chat-msg" type="text" maxlength="200" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button id="btn-chat-send" class="btn btn-sm" style="padding:11px 14px" onclick="sendChat()">Gửi</button>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH NGƯỜI CHƠI + SỔ TAY NGHI PHẠM / BẢNG QUẢN TRÒ -->
+      <div class="box">
+        <div class="between">
+          <strong id="game-list-title">Danh sách trong ván</strong>
+          <span class="muted" id="game-hint"></span>
+        </div>
+        <div id="game-players" class="list"></div>
+      </div>
+
+      <div id="game-host-actions" class="list hidden">
+        <button id="btn-toggle-reveal" class="btn btn-amber" onclick="toggleRevealGame()">📜 Lật bài &amp; Xem lại lịch sử ván đấu</button>
+        <div class="row">
+          <button class="btn btn-green" onclick="startGame()">Chia ván mới</button>
+          <button class="btn btn-dark" onclick="backToLobby()">Về phòng chờ</button>
+        </div>
+      </div>
+      <button class="btn btn-dark" onclick="leaveRoom()">Rời phòng</button>
+    </div>
+  </div>
+
+  <div id="voice-audio-container"></div>
+
+  <footer>dev &amp; copyright by KhaDev</footer>
+
+  <script>
+    window.onerror = function(msg) { alert("Lỗi trang: " + msg); };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAR5Vf6shrj0SxLwXmVBKRn53jWiiG803U",
+      authDomain: "masoi-lop.firebaseapp.com",
+      databaseURL: "https://masoi-lop-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "masoi-lop",
+      storageBucket: "masoi-lop.firebasestorage.app",
+      messagingSenderId: "569760074852",
+      appId: "1:569760074852:web:b820cf86fa6d883c462371"
+    };
+
+    let db = null;
+    try {
+      if (typeof firebase === "undefined") throw new Error("Không tải được thư viện Firebase (kiểm tra mạng).");
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    } catch (e) {
+      alert("Lỗi khởi tạo Firebase: " + e.message);
+    }
+
+    function toArr(v) {
+      if (!v) return [];
+      return Array.isArray(v) ? v : Object.values(v);
+    }
+
+    // Kho 48 tên ẩn danh ngẫu nhiên vui nhộn
+    const ANON_NAMES = [
+      "Bé Tí", "Thằng Tèo", "Bé Tủn", "Cậu Bắp", "Bé Mít", "Bé Bơ", "Xoài Lắc", "Đậu Phộng",
+      "Bánh Bao", "Trà Sữa", "Khoai Tây", "Bún Đậu", "Phở Bò", "Cơm Tấm", "Bánh Mì", "Hủ Tiếu",
+      "Mèo Mướp", "Cún Con", "Gấu Trúc", "Sóc Nâu", "Thỏ Trắng", "Vịt Bầu", "Ếch Cốm", "Cánh Cụt",
+      "Cà Rốt", "Đu Đủ", "Dưa Hấu", "Chôm Chôm", "Sầu Riêng", "Măng Cụt", "Nhãn Lồng", "Chanh Dây",
+      "Xôi Xéo", "Nem Chua", "Chè Bưởi", "Kem Chuối", "Bánh Tráng", "Gà Rán", "Ốc Hương", "Cá Viên",
+      "Tôm Hùm", "Cua Cà Mau", "Bò Khô", "Hạt Dẻ", "Kẹo Mút", "Bánh Xèo", "Bánh Cuốn", "Mì Tôm"
+    ];
+
+    const ROLES = [
+      // ===== PHE SÓI (7) =====
+      { id: "wolf", name: "Ma Sói", team: "wolf", desc: "Mỗi đêm thức dậy cùng đồng đội chọn cắn 1 người. Ban ngày giả làm dân để đánh lạc hướng." },
+      { id: "alpha", name: "Sói Trùm", team: "wolf", desc: "Thủ lĩnh Phe Sói. Ngoài mục tiêu cắn chung của đàn Sói, Sói Trùm được chọn giết thêm 1 người nữa mỗi đêm." },
+      { id: "cursed_wolf", name: "Sói Nguyền", team: "wolf", desc: "Phe Sói. Duy nhất 1 lần/ván, nguyền người bị cắn biến thành Sói nhưng họ VẪN GIỮ NGUYÊN chức năng cũ." },
+      { id: "wolf_seer", name: "Sói Tiên Tri", team: "wolf", desc: "Phe Sói. Mỗi đêm được soi 1 người để xem người đó có chức năng gì." },
+      { id: "wolf_cub", name: "Sói Con", team: "wolf", desc: "Phe Sói. Nếu Sói Con chết, đêm tiếp theo đàn Sói được cắn 2 người." },
+      { id: "stealth_wolf", name: "Sói Ẩn Mình", team: "wolf", desc: "Phe Sói. Thức dậy cắn cùng đàn Sói nhưng khi Tiên Tri hoặc Hồ Ly soi sẽ hiện ra là Phe Dân." },
+      { id: "minion", name: "Kẻ Phản Bội", team: "wolf", desc: "Phe Sói. Biết mặt toàn bộ Ma Sói nhưng không dậy cắn ban đêm và Tiên Tri/Hồ Ly soi ra Phe Dân." },
+      // ===== PHE DÂN (23) =====
+      { id: "seer", name: "Tiên Tri", team: "villager", desc: "Mỗi đêm soi 1 người để biết người đó thuộc Phe Sói hay Phe Dân." },
+      { id: "fox", name: "Hồ Ly", team: "villager", desc: "Phe Dân. Mỗi đêm chọn 3 người soi xem có Ma Sói không (Sói Ẩn Mình soi ra Dân). Nếu cả 3 không có Sói, Hồ Ly mất chức năng." },
+      { id: "moon_lady", name: "Nguyệt Nữ", team: "villager", desc: "Mỗi đêm thức dậy chọn 1 người để vô hiệu hóa kỹ năng của họ trong suốt đêm đó (không vô hiệu hóa Bảo Vệ và kỹ năng Ban ngày)." },
+      { id: "hypnotist", name: "Thầy Thôi Miên", team: "villager", desc: "Mỗi đêm chọn 1 người để mê hoặc (không chọn 1 người 2 đêm liên tiếp). Nếu đêm đó Thầy Thôi Miên chết, người bị mê hoặc sẽ chết thay." },
+      { id: "guard", name: "Bảo Vệ", team: "villager", desc: "Mỗi đêm bảo vệ 1 người khỏi bị Sói cắn (không bảo vệ 1 người 2 đêm liên tiếp)." },
+      { id: "witch", name: "Phù Thủy", team: "villager", desc: "Có 1 bình cứu (cứu người vừa bị Sói cắn) và 1 bình độc (giết 1 người bất kỳ)." },
+      { id: "hunter", name: "Thợ Săn", team: "villager", desc: "Khi chết có quyền bắn kéo theo 1 người khác chết cùng ngay lập tức." },
+      { id: "cupid", name: "Cupid", team: "villager", desc: "Đêm đầu tiên ghép đôi 2 người yêu nhau. Nếu 1 người chết, người kia chết theo." },
+      { id: "elder", name: "Già Làng", team: "villager", desc: "Có 2 mạng trước đòn tấn công ban đêm (Sói / Sát Nhân). Nếu bị Dân treo cổ hoặc trúng độc Phù Thủy sẽ chết ngay và cả làng mất chức năng." },
+      { id: "silencer", name: "Pháp Sư Câm", team: "villager", desc: "Mỗi đêm chọn khóa miệng 1 người khiến sáng hôm sau không được nói chuyện." },
+      { id: "half_wolf", name: "Bán Sói", team: "villager", desc: "Ban đầu là Phe Dân. Nếu bị Sói cắn sẽ không chết mà biến thành Ma Sói từ đêm sau." },
+      { id: "mayor", name: "Thị Trưởng", team: "villager", desc: "Phe Dân. Phiếu bỏ treo cổ ban ngày của Thị Trưởng tự động được tính x2." },
+      { id: "rusty_knight", name: "Hiệp Sĩ Gỉ Sét", team: "villager", desc: "Phe Dân. Nếu bị Ma Sói cắn chết trong đêm, 1 con Sói sẽ tự động nhiễm uốn ván chết theo." },
+      { id: "detective", name: "Thám Tử", team: "villager", desc: "Mỗi đêm chọn 2 người để kiểm tra xem họ có CÙNG PHE hay KHÁC PHE với nhau không." },
+      { id: "medium", name: "Thầy Đồng", team: "villager", desc: "Mỗi đêm có thể gọi hồn 1 người đã chết để biết chính xác vai trò thật của họ." },
+      { id: "jailer", name: "Quản Ngục", team: "villager", desc: "Mỗi đêm nhốt 1 người vào ngục, bảo vệ họ khỏi mọi cuộc tấn công trong đêm đó." },
+      { id: "priest", name: "Mục Sư", team: "villager", desc: "Duy nhất 1 lần trong ván, rảy nước thánh bảo vệ 1 người khỏi bị Ma Sói cắn." },
+      { id: "wild_child", name: "Cậu Bé Hoang Dã", team: "villager", desc: "Đêm 1 chọn 1 Hình mẫu. Nếu Hình mẫu chết, Cậu Bé lập tức hóa thành Ma Sói." },
+      { id: "mason", name: "Tam Anh Em", team: "villager", desc: "Phe Dân. Những người cầm thẻ Tam Anh Em sẽ tự thấy mặt nhau để tin tưởng tuyệt đối." },
+      { id: "idiot", name: "Kẻ Ngốc", team: "villager", desc: "Phe Dân. Nếu bị làng bỏ phiếu treo cổ sẽ KHÔNG CHẾT, nhưng bị lật bài và mất quyền vote." },
+      { id: "scapegoat", name: "Kẻ Thế Thân", team: "villager", desc: "Phe Dân. Nếu ban ngày bỏ phiếu bị HÒA, Kẻ Thế Thân sẽ tự động bị treo cổ thay." },
+      { id: "little_girl", name: "Cô Bé", team: "villager", desc: "Được hé mắt nhìn trộm lúc Sói dậy, nếu bị Sói phát hiện sẽ chết thay." },
+      { id: "villager", name: "Dân Làng", team: "villager", desc: "Không có chức năng ban đêm. Suy luận và bỏ phiếu treo cổ Ma Sói." },
+      // ===== PHE SOLO (7) =====
+      { id: "white_wolf", name: "Sói Trắng", team: "solo", desc: "Dậy cùng đàn Sói nhưng cách 1 đêm được dậy riêng cắn 1 con Sói khác. Thắng nếu sống cuối cùng." },
+      { id: "jester", name: "Kẻ Chán Đời", team: "solo", desc: "Phe Solo. Thắng ngay lập tức nếu bị cả làng bỏ phiếu treo cổ vào ban ngày." },
+      { id: "angel", name: "Thiên Thần", team: "solo", desc: "Phe Solo. Thắng ngay lập tức nếu bị chết ngay Đêm 1 hoặc bị treo cổ ngay Ngày 1." },
+      { id: "piper", name: "Thổi Sáo", team: "solo", desc: "Mỗi đêm thôi miên 2 người. Thắng ngay khi toàn bộ người sống đều bị thôi miên." },
+      { id: "serial_killer", name: "Sát Nhân Hàng Loạt", team: "solo", desc: "Phe Solo. Mỗi đêm tự dậy giết 1 người bất kỳ. Thắng nếu là người sống sót cuối cùng." },
+      { id: "arsonist", name: "Kẻ Đốt Làng", team: "solo", desc: "Phe Solo. Mỗi đêm tẩm xăng 1 người hoặc bấm ĐỐT để thiêu chết toàn bộ người đã tẩm xăng." },
+      { id: "doppelganger", name: "Kẻ Nhân Bản", team: "solo", desc: "Đêm 1 chọn 1 mục tiêu. Khi mục tiêu đó chết, bạn tự động thừa hưởng vai trò của họ." }
+    ];
+
+    const WOLF_PACK = ["wolf", "alpha", "cursed_wolf", "wolf_seer", "wolf_cub", "stealth_wolf", "white_wolf"];
+    const VILLAGER_POWER_GROUPS = ["guard", "moon_lady", "hypnotist", "jailer", "priest", "silencer", "seer", "fox", "detective", "medium", "witch"];
+
+    const NIGHT_GROUPS = [
+      { key: "guard", label: "🛡️ Bảo Vệ", roles: ["guard"] },
+      { key: "moon_lady", label: "🌙 Nguyệt Nữ", roles: ["moon_lady"] },
+      { key: "cupid", label: "💘 Cupid", roles: ["cupid"], night1Only: true },
+      { key: "wild_child", label: "🧒 Cậu Bé HD", roles: ["wild_child"], night1Only: true },
+      { key: "doppelganger", label: "🎭 Nhân Bản", roles: ["doppelganger"], night1Only: true },
+      { key: "hypnotist", label: "🌀 Thôi Miên", roles: ["hypnotist"] },
+      { key: "jailer", label: "⛓️ Quản Ngục", roles: ["jailer"] },
+      { key: "priest", label: "⛪ Mục Sư", roles: ["priest"] },
+      { key: "silencer", label: "🤐 Pháp Sư Câm", roles: ["silencer"] },
+      { key: "wolves", label: "🐺 Phe Sói", roles: WOLF_PACK, includeInfected: true },
+      { key: "wolf_seer", label: "🔮 Sói Tiên Tri", roles: ["wolf_seer"] },
+      { key: "seer", label: "👁️ Tiên Tri", roles: ["seer"] },
+      { key: "fox", label: "🦊 Hồ Ly", roles: ["fox"] },
+      { key: "detective", label: "🕵️ Thám Tử", roles: ["detective"] },
+      { key: "medium", label: "👻 Thầy Đồng", roles: ["medium"] },
+      { key: "witch", label: "🧪 Phù Thủy", roles: ["witch"] },
+      { key: "white_wolf", label: "🤍 Sói Trắng", roles: ["white_wolf"] },
+      { key: "serial_killer", label: "🔪 Sát Nhân", roles: ["serial_killer"] },
+      { key: "arsonist", label: "🔥 Đốt Làng", roles: ["arsonist"] },
+      { key: "piper", label: "🎵 Thổi Sáo", roles: ["piper"] }
+    ];
+
+    const TEAM_LABEL = { wolf: "Phe Sói", villager: "Phe Dân", solo: "Solo" };
+    const NOTE_STATES = [
+      { label: "📝 ?", cls: "" },
+      { label: "✅ Tin", cls: "n-trust" },
+      { label: "⚠️ Nghi", cls: "n-sus" },
+      { label: "🐺 Sói", cls: "n-wolf" }
+    ];
+
+    let roomCode = null;
+    let myId = localStorage.getItem("ms_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("ms_uid", myId);
+    let roomRef = null;
+    let currentRoom = null;
+    let currentFilter = "all";
+
+    let defenseResolving = false;
+    let lastAutoResolvedEndTime = 0;
+
+    // Chat state (Sống / Sói / Chết)
+    let chatTab = "alive";
+    let chatAliveRef = null, chatWolfRef = null, chatDeadRef = null;
+    let chatAliveMsgs = [], chatWolfMsgs = [], chatDeadMsgs = [];
+
+    // SFX state
+    let sfxEnabled = localStorage.getItem("ms_sfx") !== "0";
+    let lastSfxPhaseKey = "";
+    let lastSfxHunterAt = 0;
+    let lastSfxWinnerAt = 0;
+    let lastTickSec = -1;
+
+    // Voice WebRTC state
+    let voiceJoined = false;
+    let localStream = null;
+    let localMicEnabled = false;
+    let speakerMuted = false;
+    let needSpeakerUnlock = false;
+    let lastAllowedSpeak = false;
+    let audioCtx = null;
+    let micMeterInterval = null;
+    let peerConns = {};
+    let peerStates = {};
+    let pendingIce = {};
+    let processedIceKeys = {};
+    let handledOffers = {};
+    let rtcPeersRef = null, rtcSignalsRef = null;
+    const ICE_CONFIG = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun.cloudflare.com:3478" }
+      ]
+    };
+
+    // ==================== HỆ THỐNG TÊN ẨN DANH & GIÀ LÀNG 2 MẠNG ====================
+    function pickRandomAlias(usedSet) {
+      const pool = ANON_NAMES.filter(n => !usedSet.has(n));
+      if (pool.length > 0) return pool[Math.floor(Math.random() * pool.length)];
+      return "Ẩn Danh #" + (Math.floor(Math.random() * 90) + 10);
+    }
+
+    // Hiển thị tên chuẩn: nếu bật ẩn danh, người chơi chỉ thấy alias; Quản trò hoặc khi đã Lật bài thấy "Alias (Tên thật)"
+    function getDisplayName(uid, viewerCanSeeReal) {
+      const players = (currentRoom && currentRoom.players) || {};
+      const p = players[uid];
+      if (!p) return "?";
+      if (uid === currentRoom.narratorId) return p.name;
+      if (!currentRoom.anonymousMode) return p.name;
+      const alias = p.alias || "Ẩn danh";
+      if (viewerCanSeeReal || currentRoom.gameRevealed) return `${alias} (${p.name})`;
+      return alias;
+    }
+
+    function toggleAnonymousMode() {
+      if (!currentRoom || !roomCode) return;
+      const next = !currentRoom.anonymousMode;
+      const updates = { anonymousMode: next };
+      if (next) {
+        const players = currentRoom.players || {};
+        const used = new Set();
+        Object.values(players).forEach(p => { if (p && p.alias) used.add(p.alias); });
+        Object.keys(players).forEach(uid => {
+          if (!players[uid].alias) {
+            const alias = pickRandomAlias(used);
+            used.add(alias);
+            updates[`players/${uid}/alias`] = alias;
+          }
+        });
+      }
+      db.ref("rooms/" + roomCode).update(updates);
+    }
+
+    function rerollAliases() {
+      if (!currentRoom || !roomCode) return;
+      const players = currentRoom.players || {};
+      const used = new Set();
+      const updates = { anonymousMode: true };
+      Object.keys(players).forEach(uid => {
+        const alias = pickRandomAlias(used);
+        used.add(alias);
+        updates[`players/${uid}/alias`] = alias;
+      });
+      db.ref("rooms/" + roomCode).update(updates);
+    }
+
+    function getElderLives(p) {
+      if (!p || p.roleId !== "elder") return 1;
+      if (p.elderLives === undefined || p.elderLives === null) return 2;
+      return Number(p.elderLives);
+    }
+
+    function isWolfMember(p) {
+      if (!p) return false;
+      return WOLF_PACK.includes(p.roleId) || !!p.isInfectedWolf;
+    }
+    function isWolfForSeer(p) {
+      if (!p) return false;
+      if (p.roleId === "stealth_wolf" || p.roleId === "minion") return false;
+      if (p.isInfectedWolf) return true;
+      return WOLF_PACK.includes(p.roleId);
+    }
+    function getEffectiveTeam(p) {
+      if (!p) return "villager";
+      if (p.isInfectedWolf) return "wolf";
+      const r = ROLES.find(x => x.id === p.roleId);
+      return r ? r.team : "villager";
+    }
+    function playerBelongsToGroup(p, group) {
+      if (!p || !group) return false;
+      if (group.includeInfected && p.isInfectedWolf) return true;
+      return group.roles.includes(p.roleId);
+    }
+    function isNightBlocked(uid) {
+      if (!currentRoom || !currentRoom.night || !uid) return false;
+      if (currentRoom.night.moonLadyTarget !== uid) return false;
+      const p = currentRoom.players && currentRoom.players[uid];
+      if (!p || p.roleId === "guard") return false;
+      return true;
+    }
+    function isRoleNightBlocked(roleId) {
+      if (!currentRoom || !currentRoom.night || !currentRoom.night.moonLadyTarget) return false;
+      const players = currentRoom.players || {};
+      const aliveHolders = getAlivePlayerIds().filter(uid => players[uid].roleId === roleId);
+      if (aliveHolders.length === 0) return false;
+      return aliveHolders.every(uid => isNightBlocked(uid));
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) document.getElementById("inp-code").value = urlParams.get("room").toUpperCase();
+    if (localStorage.getItem("ms_name")) document.getElementById("inp-name").value = localStorage.getItem("ms_name");
+    const savedRoom = localStorage.getItem("ms_room");
+    if (savedRoom && !urlParams.get("room") && db) connectRoom(savedRoom);
+
+    document.addEventListener("pointerdown", () => { ensureAudioContext(); }, { once: true });
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+    function getName() {
+      const name = document.getElementById("inp-name").value.trim();
+      if (!name) { alert("Nhập tên của bạn trước đã!"); return null; }
+      localStorage.setItem("ms_name", name);
+      return name;
+    }
+
+    async function createRoom() {
+      if (!db) return alert("Chưa kết nối được Firebase!");
+      const name = getName();
+      if (!name) return;
+      const btn = document.getElementById("btn-create");
+      btn.disabled = true;
+      btn.textContent = "Đang tạo phòng...";
+      try {
+        const code = genCode();
+        await db.ref("rooms/" + code).set({
+          hostId: myId,
+          narratorId: myId,
+          status: "lobby",
+          anonymousMode: false,
+          roles: { wolf: 1, alpha: 1, seer: 1, fox: 1, moon_lady: 1, guard: 1, witch: 1, villager: 1 },
+          phase: { type: "idle", endTime: 0 },
+          voice: { allMicOpen: false, allowed: null, requests: null, defenseId: null },
+          nightCount: 0,
+          createdAt: Date.now(),
+          players: { [myId]: { name, alive: true, joinedAt: Date.now() } }
+        });
+        connectRoom(code);
+      } catch (err) {
+        alert("Không thể tạo phòng: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tạo phòng mới (Làm Chủ phòng)";
+      }
+    }
+
+    async function joinRoom() {
+      if (!db) return alert("Chưa kết nối được Firebase!");
+      const name = getName();
+      if (!name) return;
+      const code = document.getElementById("inp-code").value.trim().toUpperCase();
+      if (!code) return alert("Nhập mã phòng!");
+      const btn = document.getElementById("btn-join");
+      btn.disabled = true;
+      try {
+        const snap = await db.ref("rooms/" + code).once("value");
+        if (!snap.exists()) return alert("Không tìm thấy phòng " + code);
+        const roomData = snap.val() || {};
+        const pData = { name, alive: true, joinedAt: Date.now() };
+        const existingMe = roomData.players && roomData.players[myId];
+        if (roomData.anonymousMode && (!existingMe || !existingMe.alias)) {
+          const used = new Set(Object.values(roomData.players || {}).map(p => p && p.alias).filter(Boolean));
+          pData.alias = pickRandomAlias(used);
+        }
+        await db.ref(`rooms/${code}/players/${myId}`).update(pData);
+        connectRoom(code);
+      } catch (err) {
+        alert("Không thể vào phòng: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function connectRoom(code) {
+      roomCode = code;
+      localStorage.setItem("ms_room", code);
+      if (roomRef) roomRef.off();
+      roomRef = db.ref("rooms/" + code);
+      roomRef.on("value", (snap) => {
+        if (!snap.exists()) { leaveRoom(); return; }
+        currentRoom = snap.val();
+        if (!currentRoom.players || !currentRoom.players[myId]) { leaveRoom(); return; }
+        render();
+      }, (err) => {
+        alert("Lỗi kết nối phòng: " + err.message);
+      });
+      attachChatListeners(code);
+    }
+
+    function leaveRoom() {
+      leaveVoice();
+      detachChatListeners();
+      if (roomRef) roomRef.off();
+      if (roomCode && currentRoom && currentRoom.status === "lobby") {
+        if (currentRoom.narratorId === myId) db.ref(`rooms/${roomCode}/narratorId`).set(null);
+        db.ref(`rooms/${roomCode}/players/${myId}`).remove();
+      }
+      localStorage.removeItem("ms_room");
+      roomCode = null;
+      currentRoom = null;
+      showView("home");
+    }
+
+    function showView(name) {
+      ["home", "lobby", "game"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function getActivePlayerIds() {
+      const players = currentRoom.players || {};
+      return Object.keys(players).filter(id => id !== currentRoom.narratorId);
+    }
+    function getAlivePlayerIds() {
+      const players = currentRoom.players || {};
+      return getActivePlayerIds().filter(id => players[id] && players[id].alive);
+    }
+    function getDeadPlayerIds() {
+      const players = currentRoom.players || {};
+      return getActivePlayerIds().filter(id => players[id] && !players[id].alive);
+    }
+    function getTotalRoles() {
+      const r = currentRoom.roles || {};
+      return Object.values(r).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+    function isController() {
+      if (!currentRoom) return false;
+      return currentRoom.narratorId ? currentRoom.narratorId === myId : currentRoom.hostId === myId;
+    }
+
+    function getPresentNightGroups() {
+      const n = currentRoom.night || {};
+      const players = currentRoom.players || {};
+      const activeIds = getActivePlayerIds();
+      const powersLost = !!currentRoom.villagePowersLost;
+      return NIGHT_GROUPS.filter(g => {
+        if (g.night1Only && (n.round || 1) > 1) return false;
+        if (g.key === "fox" && currentRoom.foxLostPower) return false;
+        if (powersLost && VILLAGER_POWER_GROUPS.includes(g.key)) return false;
+        return activeIds.some(uid => players[uid].alive && playerBelongsToGroup(players[uid], g));
+      });
+    }
+
+    // ==================== SỔ TAY NGHI PHẠM CÁ NHÂN ====================
+    function getPersonalNotes() {
+      if (!roomCode) return {};
+      try { return JSON.parse(localStorage.getItem("ms_notes_" + roomCode) || "{}"); } catch (e) { return {}; }
+    }
+    function cycleNote(uid, ev) {
+      if (ev) ev.stopPropagation();
+      if (!roomCode) return;
+      const notes = getPersonalNotes();
+      notes[uid] = ((notes[uid] || 0) + 1) % NOTE_STATES.length;
+      localStorage.setItem("ms_notes_" + roomCode, JSON.stringify(notes));
+      if (currentRoom) render();
+    }
+
+    // ==================== HIỆU ỨNG ÂM THANH TỰ ĐỘNG (SFX) ====================
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      localStorage.setItem("ms_sfx", sfxEnabled ? "1" : "0");
+      updateSfxButton();
+      if (sfxEnabled) playSfx("tick", true);
+    }
+    function updateSfxButton() {
+      const btn = document.getElementById("btn-sfx-toggle");
+      if (!btn) return;
+      btn.textContent = sfxEnabled ? "🔊 SFX" : "🔇 SFX";
+      btn.classList.toggle("off", !sfxEnabled);
+    }
+    function playSfx(type, force) {
+      if (!sfxEnabled && !force) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      try {
+        if (type === "howl") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.45);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 1.15);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 1.25);
+        } else if (type === "morning") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.11);
+            gain.gain.setValueAtTime(0.16, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.38);
+          });
+        } else if (type === "gunshot") {
+          const bufLen = ctx.sampleRate * 0.25;
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.045));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass"; filter.frequency.setValueAtTime(1400, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          src.start(now);
+        } else if (type === "tick") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(920, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.06);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + i * 0.09);
+            gain.gain.setValueAtTime(0.18, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.48);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function checkAutoSfx() {
+      if (!currentRoom || currentRoom.status !== "playing") return;
+      const phase = currentRoom.phase || {};
+      const key = `${phase.type}_${currentRoom.nightCount || 0}`;
+      if (lastSfxPhaseKey && lastSfxPhaseKey !== key) {
+        if (phase.type === "night") playSfx("howl");
+        else if (phase.type === "night_result") playSfx("morning");
+      }
+      lastSfxPhaseKey = key;
+
+      if (currentRoom.hunterShotAt && currentRoom.hunterShotAt !== lastSfxHunterAt) {
+        if (lastSfxHunterAt !== 0) playSfx("gunshot");
+        lastSfxHunterAt = currentRoom.hunterShotAt;
+      }
+      if (currentRoom.winner && currentRoom.winner.at && currentRoom.winner.at !== lastSfxWinnerAt) {
+        if (lastSfxWinnerAt !== 0) playSfx("win");
+        lastSfxWinnerAt = currentRoom.winner.at;
+      }
+    }
+
+    // ==================== TIMELINE & LẬT BÀI CUỐI TRẬN ====================
+    function appendTimeline(title, lines) {
+      if (!roomCode) return;
+      db.ref(`rooms/${roomCode}/timeline`).push({
+        title: title,
+        lines: lines && lines.length ? lines : ["Không có sự kiện đặc biệt."],
+        at: Date.now()
+      });
+    }
+
+    function toggleRevealGame() {
+      if (!roomCode || !currentRoom) return;
+      db.ref(`rooms/${roomCode}/gameRevealed`).set(!currentRoom.gameRevealed);
+    }
+
+    function renderRevealPanel(canControl) {
+      const panel = document.getElementById("reveal-panel");
+      const btn = document.getElementById("btn-toggle-reveal");
+      if (btn) btn.textContent = currentRoom.gameRevealed ? "🙈 Ẩn bảng Lật bài & Lịch sử" : "📜 Lật bài & Xem lại lịch sử ván đấu";
+      if (!currentRoom.gameRevealed) { panel.classList.add("hidden"); return; }
+
+      panel.classList.remove("hidden");
+      const players = currentRoom.players || {};
+      const activeIds = getActivePlayerIds();
+      const lovers = toArr(currentRoom.lovers);
+
+      const roleRows = activeIds.map(id => {
+        const p = players[id];
+        const role = ROLES.find(r => r.id === p.roleId);
+        const badges = [
+          p.isInfectedWolf ? `<span class="tag tag-wolf">🩸 Bị Nguyền</span>` : "",
+          lovers.includes(id) ? `<span class="tag tag-solo">💘 Cặp đôi</span>` : "",
+          role ? `<span class="tag tag-${role.team}">${role.name}</span>` : ""
+        ].join(" ");
+        return `<div class="item ${p.alive ? "" : "dead"}">
+          <div class="row">${p.alive ? "" : `<span class="dead-x">✕</span>`}<span class="p-name">${escapeHtml(getDisplayName(id, true))}</span></div>
+          <div class="row wrap" style="justify-content:flex-end">${badges}</div>
+        </div>`;
+      }).join("");
+
+      const events = toArr(currentRoom.timeline).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const timelineHtml = events.length
+        ? events.map(ev => `
+            <div class="timeline-card">
+              <strong style="color:#a5b4fc">${escapeHtml(ev.title)}</strong>
+              <div style="margin-top:4px; color:#cbd5e1">${toArr(ev.lines).map(l => "• " + escapeHtml(l)).join("<br/>")}</div>
+            </div>
+          `).join("")
+        : `<div class="muted" style="text-align:center">Chưa có diễn biến nào được ghi lại.</div>`;
+
+      panel.innerHTML = `
+        <div class="between">
+          <strong>📜 LẬT BÀI &amp; LỊCH SỬ VÁN ĐẤU</strong>
+          ${canControl ? `<button class="btn btn-dark btn-sm" onclick="toggleRevealGame()">Đóng</button>` : ""}
+        </div>
+        <div class="muted" style="font-weight:600">🎭 Danh sách vai trò thật của cả lớp:</div>
+        <div class="list">${roleRows}</div>
+        <div class="muted" style="font-weight:600; margin-top:4px">🕒 Diễn biến từng đêm &amp; ngày:</div>
+        <div class="list">${timelineHtml}</div>
+      `;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll("#role-tabs .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("onclick").includes(`'${f}'`));
+      });
+      renderRolePicker();
+    }
+
+    function renderRolePicker() {
+      if (!currentRoom) return;
+      const r = currentRoom.roles || {};
+      const searchEl = document.getElementById("inp-role-search");
+      const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+      const filtered = ROLES.filter(role => {
+        const matchTab = currentFilter === "all" || role.team === currentFilter;
+        const matchSearch = !q || role.name.toLowerCase().includes(q) || role.desc.toLowerCase().includes(q);
+        return matchTab && matchSearch;
+      });
+      document.getElementById("role-picker").innerHTML = filtered.map(role => {
+        const count = r[role.id] || 0;
+        return `
+          <div class="role-item ${count > 0 ? "active" : ""}">
+            <div class="between">
+              <div><strong>${role.name}</strong> <span class="tag tag-${role.team}">${TEAM_LABEL[role.team]}</span></div>
+              <div class="counter">
+                <button onclick="changeRole('${role.id}', -1)">-</button>
+                <span>${count}</span>
+                <button onclick="changeRole('${role.id}', 1)">+</button>
+              </div>
+            </div>
+            <div class="role-mission">${role.desc}</div>
+          </div>
+        `;
+      }).join("") || `<div class="muted" style="text-align:center">Không tìm thấy vai trò phù hợp.</div>`;
+    }
+
+    function render() {
+      const isHost = currentRoom.hostId === myId;
+      const isNarrator = currentRoom.narratorId === myId;
+      const canControl = isController();
+      const players = currentRoom.players || {};
+      const anonOn = !!currentRoom.anonymousMode;
+
+      if (currentRoom.status === "lobby") {
+        showView("lobby");
+        document.getElementById("lbl-code").textContent = roomCode;
+        const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+        document.getElementById("img-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(shareUrl)}`;
+
+        const pIds = Object.keys(players);
+        const activeCount = getActivePlayerIds().length;
+        const totalRoles = getTotalRoles();
+        document.getElementById("lbl-count").textContent = pIds.length;
+        document.getElementById("lbl-role-status").textContent = `Bài: ${totalRoles}/${activeCount} người chơi`;
+        document.getElementById("lbl-role-status").style.color = totalRoles === activeCount ? "#6ee7b7" : "#fcd34d";
+
+        const modName = currentRoom.narratorId && players[currentRoom.narratorId] ? players[currentRoom.narratorId].name : null;
+        document.getElementById("narrator-hint").textContent = modName
+          ? `Quản trò hiện tại: ${modName} (xem toàn bộ vai, gọi đêm & duyệt mic)`
+          : "Chưa bầu Quản trò — Chủ phòng bấm \"Bầu QT\" cạnh tên bất kỳ ai.";
+
+        // Điều khiển chế độ tên ẩn danh ở Phòng chờ
+        const canToggleAnon = isHost || isNarrator;
+        document.getElementById("lobby-anon-controls").classList.toggle("hidden", !canToggleAnon);
+        const btnLobbyAnon = document.getElementById("btn-lobby-anon");
+        btnLobbyAnon.textContent = anonOn ? "🎭 Tên ẩn danh: ĐANG BẬT" : "🎭 Tên ẩn danh: TẮT";
+        btnLobbyAnon.className = `btn ${anonOn ? "btn-green" : "btn-dark"} btn-sm`;
+        document.getElementById("btn-lobby-reroll").classList.toggle("hidden", !anonOn);
+
+        const lobbyMyAlias = document.getElementById("lobby-my-alias");
+        if (anonOn && !isNarrator && players[myId]) {
+          lobbyMyAlias.classList.remove("hidden");
+          lobbyMyAlias.innerHTML = `<span>🎭 Chế độ ẩn danh đang BẬT</span><strong style="color:#a5b4fc">Tên của bạn: ${escapeHtml(players[myId].alias || "Ẩn danh")}</strong>`;
+        } else {
+          lobbyMyAlias.classList.add("hidden");
+        }
+
+        document.getElementById("lobby-players").innerHTML = pIds.map(id => {
+          const isH = id === currentRoom.hostId;
+          const isMod = id === currentRoom.narratorId;
+          const badges = [
+            isH ? `<span class="tag tag-villager">Chủ phòng</span>` : "",
+            isMod ? `<span class="tag tag-mod">Quản trò</span>` : "",
+            (id === myId && !isMod) ? `<span class="tag tag-solo">Bạn</span>` : ""
+          ].join(" ");
+          let actions = "";
+          if (isHost) {
+            const modBtn = isMod
+              ? `<button class="btn btn-amber btn-sm" onclick="setNarrator(null)">Hủy QT</button>`
+              : `<button class="btn btn-dark btn-sm" onclick="setNarrator('${id}')">Bầu QT</button>`;
+            const kickBtn = !isH ? `<button class="btn btn-dark btn-sm" onclick="kick('${id}')">Xóa</button>` : "";
+            actions = `<div class="row">${modBtn}${kickBtn}</div>`;
+          }
+          const shownName = getDisplayName(id, isHost || isNarrator);
+          return `<div class="item"><div><strong>${escapeHtml(shownName)}</strong> ${badges}</div>${actions}</div>`;
+        }).join("");
+
+        document.getElementById("host-controls").classList.toggle("hidden", !isHost);
+        document.getElementById("guest-role-guide").classList.toggle("hidden", isHost);
+
+        if (isHost) {
+          renderRolePicker();
+        } else {
+          const r = currentRoom.roles || {};
+          const selected = ROLES.filter(role => (r[role.id] || 0) > 0);
+          document.getElementById("guest-roles-list").innerHTML = selected.length
+            ? selected.map(role => `
+                <div class="role-item active">
+                  <div class="between">
+                    <div><strong>${role.name}</strong> <span class="tag tag-${role.team}">${TEAM_LABEL[role.team]}</span></div>
+                    <strong>x${r[role.id]}</strong>
+                  </div>
+                  <div class="role-mission">${role.desc}</div>
+                </div>
+              `).join("")
+            : `<div class="muted">Chủ phòng đang chọn bộ bài...</div>`;
+        }
+      } else {
+        showView("game");
+        updateSfxButton();
+        checkAutoSfx();
+
+        // Cập nhật nút tên ẩn danh trong bảng Quản trò
+        const btnGameAnon = document.getElementById("btn-game-anon");
+        if (btnGameAnon) {
+          btnGameAnon.textContent = anonOn ? "🎭 Tên ẩn danh: ĐANG BẬT" : "🎭 Tên ẩn danh: TẮT";
+          btnGameAnon.className = `btn ${anonOn ? "btn-green" : "btn-dark"} btn-sm`;
+        }
+        const btnGameReroll = document.getElementById("btn-game-reroll");
+        if (btnGameReroll) btnGameReroll.classList.toggle("hidden", !anonOn);
+
+        // Banner hiển thị tên ẩn danh của chính mình
+        const gameMyAlias = document.getElementById("game-my-alias");
+        if (anonOn && !isNarrator && players[myId]) {
+          gameMyAlias.classList.remove("hidden");
+          gameMyAlias.innerHTML = `<span>🎭 Chế độ Tên Ẩn Danh</span><strong style="color:#a5b4fc">Bạn là: ${escapeHtml(players[myId].alias || "Ẩn danh")}</strong>`;
+        } else {
+          gameMyAlias.classList.add("hidden");
+        }
+
+        document.getElementById("player-card-box").classList.toggle("hidden", isNarrator);
+        document.getElementById("game-host-actions").classList.toggle("hidden", !(isHost || isNarrator));
+        document.getElementById("game-list-title").textContent = isNarrator ? "Bảng Quản Trò (Thấy hết vai • Bấm tên đổi Sống/Chết)" : "Danh sách người chơi & Sổ tay nghi phạm";
+        document.getElementById("game-hint").textContent = isNarrator ? "Bạn là Quản trò" : "Bấm 📝 để đánh dấu riêng";
+
+        renderTurnBar();
+        renderWolfAlert(canControl);
+        renderWinnerPanel(canControl);
+        renderHunterPanel(canControl);
+        renderRevealPanel(canControl);
+        renderNightPanel(canControl, isNarrator);
+        renderPhase(canControl, isNarrator);
+        syncMicPermissionAndRenderVoice(canControl, isNarrator);
+        renderChatPermissionsAndMessages();
+
+        const notes = getPersonalNotes();
+        const charmed = toArr(currentRoom.charmedIds);
+        const doused = toArr(currentRoom.dousedIds);
+        const activeIds = getActivePlayerIds();
+        document.getElementById("game-players").innerHTML = activeIds.map(id => {
+          const p = players[id];
+          const role = ROLES.find(r => r.id === p.roleId);
+          const xMark = p.alive ? "" : `<span class="dead-x">✕</span>`;
+          const charmedTag = (isNarrator || myId === id) && charmed.includes(id) ? `<span class="tag tag-solo">🎵</span>` : "";
+          const dousedTag = (isNarrator || (players[myId] && players[myId].roleId === "arsonist")) && doused.includes(id) ? `<span class="tag tag-wolf">⛽</span>` : "";
+          const idiotTag = p.idiotRevealed ? `<span class="tag tag-mod">Kẻ Ngốc</span>` : "";
+          const infectedTag = isNarrator && p.isInfectedWolf ? `<span class="tag tag-wolf">🩸 Hóa Sói</span>` : "";
+          const elderTag = (isNarrator && p.roleId === "elder" && p.alive) ? `<span class="tag tag-villager">❤️ ${getElderLives(p)}/2</span>` : "";
+
+          let rightHtml = "";
+          if (isNarrator && role) {
+            rightHtml = `<div class="row wrap" style="justify-content:flex-end">${charmedTag}${dousedTag}${idiotTag}${infectedTag}${elderTag}<span class="tag tag-${role.team}">${role.name}</span>${p.alive ? "" : `<span class="tag tag-wolf">Chết</span>`}</div>`;
+          } else {
+            const st = NOTE_STATES[notes[id] || 0];
+            const noteBtn = id !== myId
+              ? `<button class="note-btn ${st.cls}" onclick="cycleNote('${id}', event)">${st.label}</button>`
+              : `<span class="tag tag-mod">Bạn</span>`;
+            const lifeTag = p.alive ? "" : `<span class="tag tag-wolf">✕ Chết</span>`;
+            rightHtml = `<div class="row" style="gap:6px">${charmedTag}${dousedTag}${idiotTag}${lifeTag}${noteBtn}</div>`;
+          }
+
+          const clickAttr = isNarrator ? `onclick="toggleAlive('${id}')" style="cursor:pointer"` : "";
+          return `<div class="item ${p.alive ? "" : "dead"}" ${clickAttr}>
+            <div class="row">${xMark}<span class="p-name">${escapeHtml(getDisplayName(id, isNarrator))}</span></div>
+            ${rightHtml}
+          </div>`;
+        }).join("");
+      }
+    }
+
+    // ==================== THANH TRẠNG THÁI LƯỢT TRÊN CÙNG ====================
+    function renderTurnBar() {
+      const bar = document.getElementById("turn-bar");
+      const titleEl = document.getElementById("turn-bar-title");
+      const badgeEl = document.getElementById("turn-bar-badge");
+      const pillsEl = document.getElementById("turn-bar-pills");
+      const phase = currentRoom.phase || { type: "idle" };
+      const players = currentRoom.players || {};
+      const isMod = isController();
+
+      bar.className = "turn-bar";
+      pillsEl.classList.add("hidden");
+
+      if (currentRoom.pendingHunterId && players[currentRoom.pendingHunterId]) {
+        bar.classList.add("defense");
+        titleEl.textContent = `🔫 Lượt Thợ Săn: ${getDisplayName(currentRoom.pendingHunterId, isMod)}`;
+        badgeEl.textContent = "Đang bắn";
+        return;
+      }
+
+      if (phase.type === "night") {
+        bar.classList.add("night");
+        const n = currentRoom.night || {};
+        const groups = getPresentNightGroups();
+        const curG = NIGHT_GROUPS.find(g => g.key === n.activeGroup);
+        titleEl.textContent = curG ? `Lượt: ${curG.label}` : "😴 Cả làng đang ngủ";
+        badgeEl.textContent = `Đêm ${n.round || 1}`;
+        if (groups.length > 0) {
+          pillsEl.classList.remove("hidden");
+          pillsEl.innerHTML = groups.map(g => `<span class="turn-pill ${n.activeGroup === g.key ? "now" : ""}">${g.label}</span>`).join("");
+        }
+      } else if (phase.type === "night_result") {
+        bar.classList.add("day");
+        titleEl.textContent = "☀️ Trời sáng — Kết quả đêm";
+        badgeEl.textContent = "Ban ngày";
+      } else if (phase.type === "discuss") {
+        bar.classList.add("day");
+        titleEl.textContent = "💬 Đang thảo luận tìm Ma Sói";
+        badgeEl.textContent = "Ban ngày";
+      } else if (phase.type === "vote") {
+        bar.classList.add("vote");
+        titleEl.textContent = "🗳️ Đang bỏ phiếu chọn người lên đài";
+        badgeEl.textContent = "Bỏ phiếu";
+      } else if (phase.type === "vote_result") {
+        bar.classList.add("vote");
+        titleEl.textContent = "📊 Kết quả bỏ phiếu";
+        badgeEl.textContent = "Kết quả";
+      } else if (phase.type === "defense") {
+        bar.classList.add("defense");
+        const defName = phase.defenseId ? getDisplayName(phase.defenseId, isMod) : "?";
+        titleEl.textContent = `⚖️ Biện hộ & Biểu quyết: ${defName}`;
+        badgeEl.textContent = "Sống / Chết";
+      } else if (phase.type === "defense_result") {
+        bar.classList.add("defense");
+        const tName = phase.targetId ? getDisplayName(phase.targetId, isMod) : "?";
+        titleEl.textContent = `⚖️ Phán quyết: ${tName} (${phase.outcome === "DIE" ? "Bị Treo" : "Được Tha"})`;
+        badgeEl.textContent = "Đã chốt";
+      } else {
+        titleEl.textContent = "⏳ Chờ Quản trò chuyển lượt";
+        badgeEl.textContent = `Đêm đã qua: ${currentRoom.nightCount || 0}`;
+      }
+    }
+
+    // ==================== THÔNG BÁO SỐ SÓI CÒN SỐNG ====================
+    function countRemainingWolves(deadIdsToExclude) {
+      const players = currentRoom.players || {};
+      const exclude = new Set(deadIdsToExclude || []);
+      return getActivePlayerIds().filter(uid => {
+        const p = players[uid];
+        return p && p.alive && !exclude.has(uid) && isWolfMember(p);
+      }).length;
+    }
+
+    function renderWolfAlert(canControl) {
+      const el = document.getElementById("wolf-alert-panel");
+      const alertData = currentRoom.wolfAlert;
+      if (!alertData) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+      const rem = Number(alertData.remainingWolves || 0);
+      const ids = toArr(alertData.killedIds);
+      const names = ids.length
+        ? ids.map(uid => escapeHtml(getDisplayName(uid, canControl))).join(", ")
+        : toArr(alertData.killedNames).map(escapeHtml).join(", ");
+      const msg = rem > 0
+        ? `<div><strong style="color:#fca5a5">🐺 Sói bị tiêu diệt (${names})!</strong><div class="muted" style="color:#f3f5f9; margin-top:2px">Hiện còn <strong style="color:#fcd34d; font-size:1rem">${rem} con Sói</strong> đang sống trên bàn.</div></div>`
+        : `<div><strong style="color:#6ee7b7">🎉 ĐÃ DIỆT SẠCH MA SÓI (${names})!</strong><div class="muted" style="color:#f3f5f9; margin-top:2px">Hiện còn <strong>0 con Sói</strong> đang sống trên bàn!</div></div>`;
+      const closeBtn = canControl ? `<button class="btn btn-dark btn-sm" onclick="dismissWolfAlert()">Ẩn</button>` : "";
+      el.innerHTML = msg + closeBtn;
+    }
+    function dismissWolfAlert() { db.ref(`rooms/${roomCode}/wolfAlert`).set(null); }
+
+    // ==================== HỆ QUẢ KHI CÓ NGƯỜI CHẾT ====================
+    function applyDeathSideEffects(deadSet, updates) {
+      const players = currentRoom.players || {};
+      const lovers = toArr(currentRoom.lovers);
+      if (lovers.length === 2) {
+        if (deadSet.has(lovers[0])) deadSet.add(lovers[1]);
+        if (deadSet.has(lovers[1])) deadSet.add(lovers[0]);
+      }
+      if (currentRoom.wildChildIdol && deadSet.has(currentRoom.wildChildIdol)) {
+        getActivePlayerIds().forEach(uid => {
+          if (players[uid].roleId === "wild_child" && players[uid].alive && !deadSet.has(uid)) {
+            updates[`players/${uid}/roleId`] = "wolf";
+          }
+        });
+      }
+      if (currentRoom.doppelTarget && deadSet.has(currentRoom.doppelTarget)) {
+        const targetRole = players[currentRoom.doppelTarget] ? players[currentRoom.doppelTarget].roleId : null;
+        if (targetRole) {
+          getActivePlayerIds().forEach(uid => {
+            if (players[uid].roleId === "doppelganger" && players[uid].alive && !deadSet.has(uid)) {
+              updates[`players/${uid}/roleId`] = targetRole;
+              if (targetRole === "elder") updates[`players/${uid}/elderLives`] = 2;
+            }
+          });
+        }
+      }
+
+      const killedWolfIds = [];
+      deadSet.forEach(uid => {
+        if (players[uid]) {
+          updates[`players/${uid}/alive`] = false;
+          if (isWolfMember(players[uid])) killedWolfIds.push(uid);
+          if (players[uid].roleId === "wolf_cub") updates.wolfDoubleBiteNextNight = true;
+          if (players[uid].roleId === "hunter") updates.pendingHunterId = uid;
+          if (players[uid].roleId === "angel" && (currentRoom.nightCount || 0) <= 1) {
+            updates.winner = {
+              title: "👼 THIÊN THẦN THẮNG!",
+              desc: `${getDisplayName(uid, false)} đã bị loại ngay ở Đêm 1 / Ngày 1!`,
+              at: Date.now()
+            };
+          }
+        }
+      });
+
+      if (killedWolfIds.length > 0) {
+        updates.wolfAlert = {
+          killedIds: killedWolfIds,
+          remainingWolves: countRemainingWolves(Array.from(deadSet)),
+          at: Date.now()
+        };
+      }
+    }
+
+    function renderWinnerPanel(canControl) {
+      const el = document.getElementById("winner-panel");
+      if (!currentRoom.winner) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+      el.innerHTML = `
+        <div style="font-size:2rem">🏆</div>
+        <strong style="font-size:1.25rem; color:#fcd34d">${escapeHtml(currentRoom.winner.title)}</strong>
+        <div class="muted">${escapeHtml(currentRoom.winner.desc)}</div>
+        ${canControl ? `<div class="row" style="justify-content:center">
+          <button class="btn btn-amber btn-sm" onclick="toggleRevealGame()">📜 Lật bài &amp; Timeline</button>
+          <button class="btn btn-dark btn-sm" onclick="clearWinner()">Đóng</button>
+        </div>` : ""}
+      `;
+    }
+    function clearWinner() { db.ref(`rooms/${roomCode}/winner`).set(null); }
+
+    function renderHunterPanel(canControl) {
+      const el = document.getElementById("hunter-panel");
+      const hunterId = currentRoom.pendingHunterId;
+      if (!hunterId || !currentRoom.players[hunterId]) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+      const hunterName = escapeHtml(getDisplayName(hunterId, canControl));
+      const aliveIds = getAlivePlayerIds();
+      if (myId === hunterId || canControl) {
+        el.innerHTML = `
+          <strong>🔫 THỢ SĂN (${hunterName}) ĐÃ CHẾT!</strong>
+          <div class="muted">Chọn 1 người để bắn kéo theo chết cùng ngay lập tức:</div>
+          <div class="list">
+            ${aliveIds.map(uid => `<button class="action-btn" onclick="hunterShoot('${uid}')">
+              <span>${escapeHtml(getDisplayName(uid, canControl))}</span><span>🔫 Bắn</span>
+            </button>`).join("")}
+          </div>
+          <button class="btn btn-dark btn-sm" onclick="skipHunter()">Bỏ qua (không bắn ai)</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <strong>🔫 THỢ SĂN (${hunterName}) ĐÃ CHẾT!</strong>
+          <div class="muted">Đang chờ Thợ Săn chọn 1 người để bắn kéo theo...</div>
+        `;
+      }
+    }
+
+    async function hunterShoot(targetId) {
+      const hunterName = getDisplayName(currentRoom.pendingHunterId, true);
+      const targetName = getDisplayName(targetId, true);
+      const deadSet = new Set([targetId]);
+      const updates = { pendingHunterId: null, hunterShotAt: Date.now() };
+      applyDeathSideEffects(deadSet, updates);
+      await db.ref("rooms/" + roomCode).update(updates);
+      appendTimeline("🔫 Thợ Săn nổ súng", [`${hunterName} đã bắn kéo theo ${targetName}.`]);
+    }
+    function skipHunter() { db.ref(`rooms/${roomCode}/pendingHunterId`).set(null); }
+
+    // ==================== GỌI ĐÊM TƯƠNG TÁC ====================
+    function startNight() {
+      const nextRound = (currentRoom.nightCount || 0) + 1;
+      const doubleBite = !!currentRoom.wolfDoubleBiteNextNight;
+      db.ref("rooms/" + roomCode).update({
+        nightCount: nextRound,
+        phase: { type: "night", endTime: 0, votes: null },
+        night: {
+          round: nextRound,
+          maxWolfBites: doubleBite ? 2 : 1,
+          activeGroup: null,
+          wolfTargets: null,
+          alphaExtraTarget: null,
+          cursedWolfUse: false,
+          guardTarget: null,
+          moonLadyTarget: null,
+          hypnotistTarget: null,
+          jailerTarget: null,
+          priestTarget: null,
+          silencerTarget: null,
+          seerTarget: null,
+          foxTargets: null,
+          foxConfirmed: false,
+          wolfSeerTarget: null,
+          detectiveTargets: null,
+          mediumTarget: null,
+          witchSave: false,
+          witchPoisonTarget: null,
+          witchSkip: false,
+          whiteWolfTarget: null,
+          skTarget: null,
+          arsonistDouse: null,
+          arsonistIgnite: false,
+          cupidTargets: null,
+          wildChildIdol: null,
+          doppelTarget: null,
+          piperTargets: null
+        }
+      });
+    }
+
+    function wakeGroup(groupKey) { db.ref(`rooms/${roomCode}/night/activeGroup`).set(groupKey); }
+    function setNightField(field, val) { db.ref(`rooms/${roomCode}/night/${field}`).set(val); }
+    function getWolfTargets() { return toArr(currentRoom.night && currentRoom.night.wolfTargets); }
+
+    function actWolfToggle(targetId) {
+      if (isNightBlocked(myId)) return alert("Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng đêm nay!");
+      const maxBites = (currentRoom.night && currentRoom.night.maxWolfBites) || 1;
+      let arr = getWolfTargets();
+      if (arr.includes(targetId)) arr = arr.filter(x => x !== targetId);
+      else if (arr.length < maxBites) arr = [...arr, targetId];
+      else if (maxBites === 1) arr = [targetId];
+      else return alert(`Đêm nay đàn Sói được cắn tối đa ${maxBites} người!`);
+      setNightField("wolfTargets", arr);
+    }
+
+    function actAlphaExtra(targetId) {
+      if (isNightBlocked(myId)) return alert("Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng đêm nay!");
+      const cur = currentRoom.night && currentRoom.night.alphaExtraTarget;
+      setNightField("alphaExtraTarget", cur === targetId ? null : targetId);
+    }
+
+    function actCursedWolfToggle() {
+      if (isNightBlocked(myId)) return alert("Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng đêm nay!");
+      if (currentRoom.cursedWolfUsed) return alert("Sói Nguyền đã dùng hết quyền nguyền rồi!");
+      setNightField("cursedWolfUse", !(currentRoom.night && currentRoom.night.cursedWolfUse));
+    }
+
+    function actHypnotist(targetId) {
+      if (isNightBlocked(myId)) return alert("Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng đêm nay!");
+      if (currentRoom.lastHypnotistTarget && currentRoom.lastHypnotistTarget === targetId) {
+        return alert("Không được mê hoặc cùng 1 người ở 2 đêm liên tiếp!");
+      }
+      setNightField("hypnotistTarget", targetId);
+    }
+
+    function actFoxToggle(targetId) {
+      if (isNightBlocked(myId)) return alert("Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng đêm nay!");
+      const n = currentRoom.night || {};
+      if (n.foxConfirmed || currentRoom.foxLostPower) return;
+      const maxPick = Math.min(3, getAlivePlayerIds().length);
+      let arr = toArr(n.foxTargets);
+      if (arr.includes(targetId)) arr = arr.filter(x => x !== targetId);
+      else if (arr.length < maxPick) arr = [...arr, targetId];
+      else return alert(`Chỉ được chọn tối đa ${maxPick} người!`);
+      setNightField("foxTargets", arr);
+    }
+
+    function actFoxConfirm() {
+      if (isNightBlocked(myId)) return;
+      const n = currentRoom.night || {};
+      const maxPick = Math.min(3, getAlivePlayerIds().length);
+      if (toArr(n.foxTargets).length !== maxPick) return alert(`Hãy chọn đủ ${maxPick} người trước khi chốt soi!`);
+      setNightField("foxConfirmed", true);
+    }
+
+    function actGuard(targetId) {
+      if (currentRoom.lastGuardTarget && currentRoom.lastGuardTarget === targetId) {
+        return alert("Không thể bảo vệ cùng 1 người 2 đêm liên tiếp!");
+      }
+      setNightField("guardTarget", targetId);
+    }
+    function actPriest(targetId) {
+      if (isNightBlocked(myId)) return;
+      if (currentRoom.priestUsed) return alert("Mục Sư đã dùng hết nước thánh rồi!");
+      const cur = currentRoom.night && currentRoom.night.priestTarget;
+      setNightField("priestTarget", cur === targetId ? null : targetId);
+    }
+    function actWitchSave() {
+      if (isNightBlocked(myId)) return;
+      if (currentRoom.witchUsedSave) return alert("Bạn đã dùng hết bình cứu rồi!");
+      const next = !(currentRoom.night && currentRoom.night.witchSave);
+      db.ref(`rooms/${roomCode}/night`).update({ witchSave: next, witchSkip: false });
+    }
+    function actWitchPoison(targetId) {
+      if (isNightBlocked(myId)) return;
+      if (currentRoom.witchUsedPoison) return alert("Bạn đã dùng hết bình độc rồi!");
+      const cur = currentRoom.night && currentRoom.night.witchPoisonTarget;
+      const next = cur === targetId ? null : targetId;
+      db.ref(`rooms/${roomCode}/night`).update({ witchPoisonTarget: next, witchSkip: false });
+    }
+    function actWitchSkip() {
+      if (isNightBlocked(myId)) return;
+      const cur = !!(currentRoom.night && currentRoom.night.witchSkip);
+      db.ref(`rooms/${roomCode}/night`).update({
+        witchSkip: !cur,
+        witchSave: false,
+        witchPoisonTarget: null
+      });
+    }
+    function actArsonistDouse(targetId) {
+      if (isNightBlocked(myId)) return;
+      db.ref(`rooms/${roomCode}/night`).update({ arsonistDouse: targetId, arsonistIgnite: false });
+    }
+    function actArsonistIgnite() {
+      if (isNightBlocked(myId)) return;
+      const cur = !!(currentRoom.night && currentRoom.night.arsonistIgnite);
+      db.ref(`rooms/${roomCode}/night`).update({ arsonistIgnite: !cur, arsonistDouse: null });
+    }
+    function actMultiSelect(field, targetId, maxCount) {
+      if (isNightBlocked(myId)) return;
+      let arr = toArr(currentRoom.night && currentRoom.night[field]);
+      if (arr.includes(targetId)) arr = arr.filter(x => x !== targetId);
+      else if (arr.length < maxCount) arr = [...arr, targetId];
+      else return alert(`Chỉ được chọn tối đa ${maxCount} người!`);
+      setNightField(field, arr);
+    }
+
+    function jumpToWolfChat() {
+      switchChatTab("wolf");
+      const el = document.getElementById("chat-box");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function endNight() {
+      try {
+        const n = currentRoom.night || {};
+        const players = currentRoom.players || {};
+        const tlName = (uid) => getDisplayName(uid, true);
+        const tlLines = [];
+
+        const moonTarget = n.moonLadyTarget || null;
+        if (moonTarget && players[moonTarget]) {
+          const immune = players[moonTarget].roleId === "guard";
+          tlLines.push(`🌙 Nguyệt Nữ chọn khóa ${tlName(moonTarget)}${immune ? " (Bảo Vệ miễn nhiễm)" : ""}.`);
+        }
+
+        const jailerTarget = !isRoleNightBlocked("jailer") ? (n.jailerTarget || null) : null;
+        const priestTarget = !isRoleNightBlocked("priest") ? (n.priestTarget || null) : null;
+        const silencerTarget = !isRoleNightBlocked("silencer") ? (n.silencerTarget || null) : null;
+        const witchBlocked = isRoleNightBlocked("witch");
+        const witchSave = !witchBlocked && !n.witchSkip && !!n.witchSave;
+        const witchPoisonTarget = (!witchBlocked && !n.witchSkip) ? (n.witchPoisonTarget || null) : null;
+        const hypnoBlocked = isRoleNightBlocked("hypnotist");
+        const hypnotistTarget = !hypnoBlocked ? (n.hypnotistTarget || null) : null;
+
+        const aliveWolves = getAlivePlayerIds().filter(uid => isWolfMember(players[uid]));
+        const allWolvesBlocked = aliveWolves.length > 0 && aliveWolves.every(uid => isNightBlocked(uid));
+        const wolfTargets = allWolvesBlocked ? [] : getWolfTargets();
+        const alphaExtraTarget = !isRoleNightBlocked("alpha") ? (n.alphaExtraTarget || null) : null;
+        const cursedWolfUse = !isRoleNightBlocked("cursed_wolf") && !!n.cursedWolfUse;
+
+        const deadSet = new Set();
+        const updates = {
+          wolfDoubleBiteNextNight: false,
+          lastGuardTarget: n.guardTarget || null,
+          lastHypnotistTarget: hypnotistTarget,
+          witchUsedSave: currentRoom.witchUsedSave || witchSave,
+          witchUsedPoison: currentRoom.witchUsedPoison || !!witchPoisonTarget,
+          priestUsed: currentRoom.priestUsed || !!priestTarget
+        };
+
+        // Theo dõi số mạng Già Làng theo từng người chơi (fix lỗi chết 1 mạng)
+        const elderLivesMap = {};
+        getActivePlayerIds().forEach(uid => {
+          if (players[uid] && players[uid].roleId === "elder") {
+            elderLivesMap[uid] = getElderLives(players[uid]);
+          }
+        });
+
+        function tryAbsorbElderLife(uid, attackerLabel) {
+          if (players[uid] && players[uid].roleId === "elder" && (elderLivesMap[uid] || 1) > 1) {
+            elderLivesMap[uid] -= 1;
+            updates[`players/${uid}/elderLives`] = elderLivesMap[uid];
+            tlLines.push(`👴 Già Làng ${tlName(uid)} chịu đòn từ ${attackerLabel} nhưng còn ${elderLivesMap[uid]} mạng nên vẫn sống!`);
+            return true;
+          }
+          return false;
+        }
+
+        if (n.guardTarget) tlLines.push(`🛡️ Bảo Vệ che chở cho ${tlName(n.guardTarget)}.`);
+        if (jailerTarget) tlLines.push(`⛓️ Quản Ngục nhốt bảo vệ ${tlName(jailerTarget)}.`);
+        if (priestTarget) tlLines.push(`⛪ Mục Sư ban phước cho ${tlName(priestTarget)}.`);
+        if (hypnotistTarget) tlLines.push(`🌀 Thầy Thôi Miên mê hoặc ${tlName(hypnotistTarget)}.`);
+        if (silencerTarget) tlLines.push(`🤐 Pháp Sư Câm khóa miệng ${tlName(silencerTarget)}.`);
+        if (!witchBlocked && n.witchSkip) tlLines.push(`🧪 Phù Thủy chọn không sử dụng bình thuốc đêm nay.`);
+
+        if (n.foxConfirmed && !isRoleNightBlocked("fox")) {
+          const foxPick = toArr(n.foxTargets);
+          const hasWolf = foxPick.some(uid => isWolfForSeer(players[uid]));
+          tlLines.push(`🦊 Hồ Ly soi (${foxPick.map(tlName).join(", ")}) → ${hasWolf ? "Có Sói" : "Không có Sói (Mất chức năng)"}.`);
+          if (!hasWolf) updates.foxLostPower = true;
+        }
+
+        if (n.wildChildIdol && !isRoleNightBlocked("wild_child")) {
+          updates.wildChildIdol = n.wildChildIdol;
+          tlLines.push(`🧒 Cậu Bé Hoang Dã chọn Hình mẫu: ${tlName(n.wildChildIdol)}.`);
+        }
+        if (n.doppelTarget && !isRoleNightBlocked("doppelganger")) {
+          updates.doppelTarget = n.doppelTarget;
+          tlLines.push(`🎭 Kẻ Nhân Bản chọn: ${tlName(n.doppelTarget)}.`);
+        }
+
+        let cursedUsed = !!currentRoom.cursedWolfUsed;
+
+        const allWolfAttacks = wolfTargets.map((id, idx) => ({ id, isPrimary: idx === 0 }));
+        if (alphaExtraTarget && !wolfTargets.includes(alphaExtraTarget)) {
+          allWolfAttacks.push({ id: alphaExtraTarget, isPrimary: false, isAlphaExtra: true });
+        }
+
+        allWolfAttacks.forEach(({ id: victimId, isPrimary, isAlphaExtra }) => {
+          if (!victimId || !players[victimId] || !players[victimId].alive) return;
+          const label = isAlphaExtra ? "👑 Sói Trùm giết thêm" : "🐺 Phe Sói cắn";
+          const protectedBy = (victimId === n.guardTarget) || (victimId === jailerTarget) || (victimId === priestTarget) || (witchSave && isPrimary);
+          if (protectedBy) {
+            tlLines.push(`${label} ${tlName(victimId)} nhưng đã được cứu!`);
+            return;
+          }
+          if (isPrimary && cursedWolfUse && !cursedUsed) {
+            updates[`players/${victimId}/isInfectedWolf`] = true;
+            cursedUsed = true;
+            tlLines.push(`🩸 Sói Nguyền đã hóa Sói ${tlName(victimId)} (giữ nguyên chức năng cũ).`);
+            return;
+          }
+          if (players[victimId].roleId === "half_wolf") {
+            updates[`players/${victimId}/roleId`] = "wolf";
+            tlLines.push(`🐺 Bán Sói ${tlName(victimId)} bị cắn và biến thành Ma Sói.`);
+            return;
+          }
+          if (tryAbsorbElderLife(victimId, label)) return;
+
+          deadSet.add(victimId);
+          tlLines.push(`${label} trúng ${tlName(victimId)}.`);
+
+          if (players[victimId].roleId === "rusty_knight") {
+            const aliveWolf = getAlivePlayerIds().find(uid => isWolfMember(players[uid]) && !deadSet.has(uid));
+            if (aliveWolf) {
+              deadSet.add(aliveWolf);
+              tlLines.push(`⚔️ Hiệp Sĩ Gỉ Sét kéo theo Ma Sói ${tlName(aliveWolf)} chết cùng!`);
+            }
+          }
+        });
+
+        updates.cursedWolfUsed = cursedUsed;
+
+        // Phù Thủy đầu độc: theo luật chuẩn giết Già Làng ngay và làm cả làng mất chức năng
+        if (witchPoisonTarget && players[witchPoisonTarget] && witchPoisonTarget !== jailerTarget) {
+          deadSet.add(witchPoisonTarget);
+          tlLines.push(`☠️ Phù Thủy đầu độc ${tlName(witchPoisonTarget)}.`);
+          if (players[witchPoisonTarget].roleId === "elder") {
+            updates.villagePowersLost = true;
+            tlLines.push("⚠️ Già Làng trúng độc Phù Thủy — cả làng mất chức năng!");
+          }
+        }
+        if (!isRoleNightBlocked("white_wolf") && n.whiteWolfTarget && players[n.whiteWolfTarget] && n.whiteWolfTarget !== jailerTarget) {
+          if (!tryAbsorbElderLife(n.whiteWolfTarget, "🤍 Sói Trắng")) {
+            deadSet.add(n.whiteWolfTarget);
+            tlLines.push(`🤍 Sói Trắng cắn ${tlName(n.whiteWolfTarget)}.`);
+          }
+        }
+        if (!isRoleNightBlocked("serial_killer") && n.skTarget && players[n.skTarget] && n.skTarget !== jailerTarget && n.skTarget !== n.guardTarget) {
+          if (!tryAbsorbElderLife(n.skTarget, "🔪 Sát Nhân Hàng Loạt")) {
+            deadSet.add(n.skTarget);
+            tlLines.push(`🔪 Sát Nhân Hàng Loạt giết ${tlName(n.skTarget)}.`);
+          }
+        }
+
+        let doused = toArr(currentRoom.dousedIds);
+        if (!isRoleNightBlocked("arsonist")) {
+          if (n.arsonistDouse && !doused.includes(n.arsonistDouse)) {
+            doused.push(n.arsonistDouse);
+            tlLines.push(`⛽ Kẻ Đốt Làng tẩm xăng ${tlName(n.arsonistDouse)}.`);
+          }
+          if (n.arsonistIgnite) {
+            const burned = [];
+            doused.forEach(uid => {
+              if (players[uid] && players[uid].alive) { deadSet.add(uid); burned.push(tlName(uid)); }
+            });
+            if (burned.length) tlLines.push(`🔥 Kẻ Đốt Làng thiêu chết: ${burned.join(", ")}.`);
+            doused = [];
+          }
+        }
+        updates.dousedIds = doused.length ? doused : null;
+
+        if (hypnotistTarget && players[hypnotistTarget] && players[hypnotistTarget].alive) {
+          const dyingHypnos = Array.from(deadSet).filter(uid => players[uid] && players[uid].roleId === "hypnotist" && !isNightBlocked(uid));
+          dyingHypnos.forEach(hypnoId => {
+            deadSet.delete(hypnoId);
+            deadSet.add(hypnotistTarget);
+            tlLines.push(`🌀 Thầy Thôi Miên (${tlName(hypnoId)}) bị giết nhưng ${tlName(hypnotistTarget)} đã chết thay!`);
+          });
+        }
+
+        let lovers = toArr(currentRoom.lovers);
+        const cupidPick = !isRoleNightBlocked("cupid") ? toArr(n.cupidTargets) : [];
+        if (cupidPick.length === 2) {
+          lovers = cupidPick;
+          tlLines.push(`💘 Cupid ghép đôi: ${cupidPick.map(tlName).join(" ❤️ ")}.`);
+        }
+        updates.lovers = lovers.length === 2 ? lovers : null;
+        if (lovers.length === 2) currentRoom.lovers = lovers;
+        if (n.wildChildIdol) currentRoom.wildChildIdol = n.wildChildIdol;
+        if (n.doppelTarget) currentRoom.doppelTarget = n.doppelTarget;
+
+        applyDeathSideEffects(deadSet, updates);
+        const deadIds = Array.from(deadSet);
+
+        let charmed = toArr(currentRoom.charmedIds);
+        if (!isRoleNightBlocked("piper")) {
+          toArr(n.piperTargets).forEach(uid => { if (!charmed.includes(uid)) charmed.push(uid); });
+        }
+        updates.charmedIds = charmed.length ? charmed : null;
+
+        const aliveAfter = getActivePlayerIds().filter(uid => players[uid].alive && !deadSet.has(uid));
+        const piperAlive = aliveAfter.find(uid => players[uid].roleId === "piper");
+        if (piperAlive && !updates.winner) {
+          const othersAlive = aliveAfter.filter(uid => uid !== piperAlive);
+          if (othersAlive.length > 0 && othersAlive.every(uid => charmed.includes(uid))) {
+            updates.winner = {
+              title: "🎵 THỔI SÁO THẮNG!",
+              desc: `${getDisplayName(piperAlive, false)} đã thôi miên thành công toàn bộ những người còn sống!`,
+              at: Date.now()
+            };
+          }
+        }
+
+        tlLines.push(deadIds.length ? `⚰️ Tổng kết sáng: ${deadIds.map(tlName).join(", ")} đã chết.` : "☀️ Đêm bình yên, không ai chết.");
+
+        updates.phase = {
+          type: "night_result",
+          endTime: 0,
+          deadIds: deadIds,
+          silencedId: silencerTarget
+        };
+        await db.ref("rooms/" + roomCode).update(updates);
+        appendTimeline(`🌙 Đêm thứ ${n.round || 1}`, tlLines);
+      } catch (err) {
+        alert("Lỗi kết thúc đêm: " + err.message);
+      }
+    }
+
+    function renderNightPanel(canControl, isNarrator) {
+      const panel = document.getElementById("night-panel");
+      const phase = currentRoom.phase || { type: "idle" };
+      if (phase.type !== "night") { panel.classList.add("hidden"); return; }
+      panel.classList.remove("hidden");
+
+      const n = currentRoom.night || {};
+      const players = currentRoom.players || {};
+      const activeIds = getActivePlayerIds();
+      const aliveIds = getAlivePlayerIds();
+      const deadIds = getDeadPlayerIds();
+      const pName = (uid) => (uid && players[uid] ? escapeHtml(getDisplayName(uid, canControl)) : "Chưa chọn");
+      const powersLost = !!currentRoom.villagePowersLost;
+
+      if (canControl) {
+        const presentGroups = getPresentNightGroups();
+        const wolfTargets = getWolfTargets();
+        const groupBtns = presentGroups.map(g => {
+          const isAct = n.activeGroup === g.key;
+          const witchDoneMark = (g.key === "witch" && (n.witchSkip || n.witchSave || n.witchPoisonTarget)) ? " ✓" : "";
+          return `<button class="night-wake-btn ${isAct ? "active" : ""}" onclick="wakeGroup('${g.key}')">${g.label}${witchDoneMark}</button>`;
+        }).join("");
+
+        const logLines = [];
+        const cupidPick = toArr(n.cupidTargets);
+        const foxPick = toArr(n.foxTargets);
+        const detPick = toArr(n.detectiveTargets);
+        const piperPick = toArr(n.piperTargets);
+        if (powersLost) logLines.push(`<span style="color:#fca5a5">⚠️ Già Làng đã chết oan — Phe Dân mất chức năng!</span>`);
+        if (currentRoom.foxLostPower) logLines.push(`<span style="color:#fcd34d">🦊 Hồ Ly đã mất chức năng do soi trượt.</span>`);
+        if (n.maxWolfBites === 2) logLines.push(`<span style="color:#fcd34d">🐺 Sói Con chết — Đêm nay Sói cắn 2 người!</span>`);
+        if (n.guardTarget) logLines.push(`🛡️ Bảo Vệ chọn: <strong>${pName(n.guardTarget)}</strong>`);
+        if (n.moonLadyTarget) logLines.push(`🌙 Nguyệt Nữ khóa đêm: <strong style="color:#c4b5fd">${pName(n.moonLadyTarget)}</strong>${players[n.moonLadyTarget]?.roleId === "guard" ? " (Miễn nhiễm)" : ""}`);
+        if (cupidPick.length) logLines.push(`💘 Cupid ghép: <strong>${cupidPick.map(pName).join(" ❤️ ")}</strong>`);
+        if (n.wildChildIdol) logLines.push(`🧒 Cậu Bé HD chọn Hình mẫu: <strong>${pName(n.wildChildIdol)}</strong>`);
+        if (n.doppelTarget) logLines.push(`🎭 Nhân Bản chọn: <strong>${pName(n.doppelTarget)}</strong>`);
+        if (n.hypnotistTarget) logLines.push(`🌀 Thầy Thôi Miên mê hoặc: <strong>${pName(n.hypnotistTarget)}</strong>`);
+        if (n.jailerTarget) logLines.push(`⛓️ Quản Ngục nhốt: <strong>${pName(n.jailerTarget)}</strong>`);
+        if (n.priestTarget) logLines.push(`⛪ Mục Sư ban phước: <strong>${pName(n.priestTarget)}</strong>`);
+        if (n.silencerTarget) logLines.push(`🤐 Pháp Sư Câm khóa: <strong>${pName(n.silencerTarget)}</strong>`);
+        if (wolfTargets.length) logLines.push(`🐺 Đàn Sói chọn cắn: <strong style="color:#fca5a5">${wolfTargets.map(pName).join(", ")}</strong>${n.cursedWolfUse ? " (🩸 Sói Nguyền hóa Sói giữ kỹ năng)" : ""}`);
+        if (n.alphaExtraTarget) logLines.push(`👑 Sói Trùm giết thêm: <strong style="color:#fca5a5">${pName(n.alphaExtraTarget)}</strong>`);
+        if (n.wolfSeerTarget) logLines.push(`🔮 Sói Tiên Tri soi: <strong>${pName(n.wolfSeerTarget)}</strong>`);
+        if (n.seerTarget) logLines.push(`👁️ Tiên Tri soi: <strong>${pName(n.seerTarget)}</strong>`);
+        if (foxPick.length) {
+          const foxFound = n.foxConfirmed ? (foxPick.some(uid => isWolfForSeer(players[uid])) ? " (Có Sói ✅)" : " (Không có Sói → Mất chức năng ❌)") : " (Đang chọn)";
+          logLines.push(`🦊 Hồ Ly soi: <strong>${foxPick.map(pName).join(", ")}</strong>${foxFound}`);
+        }
+        if (detPick.length === 2) logLines.push(`🕵️ Thám Tử soi: <strong>${detPick.map(pName).join(" & ")}</strong>`);
+        if (n.mediumTarget) logLines.push(`👻 Thầy Đồng gọi hồn: <strong>${pName(n.mediumTarget)}</strong>`);
+        if (n.witchSkip) logLines.push(`🧪 Phù Thủy: <strong style="color:#fcd34d">🚫 Không sử dụng bình thuốc (Đã xong lượt)</strong>`);
+        if (n.witchSave) logLines.push(`🧪 Phù Thủy: <strong style="color:#6ee7b7">Dùng bình cứu</strong>`);
+        if (n.witchPoisonTarget) logLines.push(`☠️ Phù Thủy đầu độc: <strong style="color:#fca5a5">${pName(n.witchPoisonTarget)}</strong>`);
+        if (n.whiteWolfTarget) logLines.push(`🤍 Sói Trắng cắn: <strong style="color:#fca5a5">${pName(n.whiteWolfTarget)}</strong>`);
+        if (n.skTarget) logLines.push(`🔪 Sát Nhân giết: <strong style="color:#fca5a5">${pName(n.skTarget)}</strong>`);
+        if (n.arsonistDouse) logLines.push(`⛽ Kẻ Đốt Làng tẩm xăng: <strong>${pName(n.arsonistDouse)}</strong>`);
+        if (n.arsonistIgnite) logLines.push(`🔥 <strong style="color:#fca5a5">Kẻ Đốt Làng kích hoạt ĐỐT!</strong>`);
+        if (piperPick.length) logLines.push(`🎵 Thổi Sáo thôi miên: <strong>${piperPick.map(pName).join(", ")}</strong>`);
+
+        const curGroup = NIGHT_GROUPS.find(x => x.key === n.activeGroup);
+        panel.innerHTML = `
+          <div class="between">
+            <strong>🌙 ĐÊM THỨ ${n.round || 1} — Gọi từng vai</strong>
+            <span class="tag tag-mod">${curGroup ? curGroup.label : "Chưa gọi ai"}</span>
+          </div>
+          <div class="muted">Bấm vào từng vai để mở màn hình hành động trên máy họ:</div>
+          <div class="row wrap">${groupBtns || `<span class="muted">Không có vai hành động đêm.</span>`}</div>
+          <div class="info-pill">
+            <strong>📋 Diễn biến đêm nay:</strong><br/>
+            ${logLines.length ? logLines.join("<br/>") : `<span class="muted">Chưa có vai nào chọn mục tiêu...</span>`}
+          </div>
+          <div class="row">
+            <button class="btn btn-dark btn-sm" onclick="wakeGroup(null)">😴 Cho tất cả ngủ</button>
+            <button class="btn btn-red" style="flex:1" onclick="endNight()">☀️ Kết thúc đêm &amp; Tổng kết</button>
+          </div>
+        `;
+        return;
+      }
+
+      const me = players[myId];
+      if (!me || !me.alive) {
+        panel.innerHTML = `<strong>🌙 ĐÊM THỨ ${n.round || 1}</strong><div class="muted">Bạn đã chết (✕). Bạn có thể vào tab 👻 Chat Người Chết bên dưới.</div>`;
+        return;
+      }
+
+      const activeGroupObj = NIGHT_GROUPS.find(g => g.key === n.activeGroup);
+      const isMyTurn = activeGroupObj && playerBelongsToGroup(me, activeGroupObj);
+      if (!isMyTurn) {
+        panel.innerHTML = `
+          <div style="text-align:center; padding:12px 0">
+            <div style="font-size:2rem; margin-bottom:6px">🌙</div>
+            <strong>ĐÊM THỨ ${n.round || 1} — ĐANG NGỦ</strong>
+            <div class="muted" style="margin-top:4px">Nhìn thanh trạng thái ở trên để biết đang đến lượt vai nào...</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (isNightBlocked(myId) && n.activeGroup !== "guard") {
+        panel.innerHTML = `
+          <strong>✨ LƯỢT CỦA BẠN: ${activeGroupObj.label}</strong>
+          <div class="info-pill" style="border-color:#a855f7; background:rgba(168,85,247,0.16)">
+            🌙 <strong>Bạn đã bị Nguyệt Nữ vô hiệu hóa kỹ năng trong Đêm nay!</strong><br/>
+            <span class="muted">Bạn không thể sử dụng chức năng trong đêm này. Hãy chờ đến sáng.</span>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `<strong>✨ ĐẾN LƯỢT BẠN THỨC DẬY: ${activeGroupObj.label}</strong>`;
+
+      if (n.activeGroup === "wolves") {
+        const allies = activeIds
+          .filter(uid => uid !== myId && isWolfMember(players[uid]))
+          .map(uid => `${pName(uid)}${players[uid].isInfectedWolf ? " (🩸)" : ""}${players[uid].alive ? "" : " (✕)"}`);
+        const maxBites = n.maxWolfBites || 1;
+        const wolfTargets = getWolfTargets();
+        html += `<div class="ally-box">🐺 Đồng đội Sói: ${allies.length ? allies.join(", ") : "Chỉ có mình bạn"}</div>`;
+        html += `<button class="btn btn-dark btn-sm" onclick="jumpToWolfChat()">💬 Mở Chat Mật Phe Sói bên dưới</button>`;
+        html += `<div class="muted">Chọn ${maxBites} người để đàn Sói cắn chung (${wolfTargets.length}/${maxBites}):</div><div class="list">`;
+        html += aliveIds.map(uid => {
+          const sel = wolfTargets.includes(uid) ? "selected" : "";
+          return `<button class="action-btn ${sel}" onclick="actWolfToggle('${uid}')">
+            <span>${pName(uid)} ${isWolfMember(players[uid]) ? "(Sói)" : ""}</span>
+            <span>${sel ? "🩸 Đã chọn cắn" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+
+        if (me.roleId === "cursed_wolf" && !currentRoom.cursedWolfUsed && wolfTargets.length > 0) {
+          html += `<button class="btn ${n.cursedWolfUse ? "btn-red" : "btn-dark"}" onclick="actCursedWolfToggle()">
+            ${n.cursedWolfUse ? "✅ NGUYỀN " + pName(wolfTargets[0]) + " THÀNH SÓI (GIỮ CHỨC NĂNG CŨ)" : "🩸 Dùng quyền Sói Nguyền (1 lần/ván)"}
+          </button>`;
+        }
+
+        if (me.roleId === "alpha") {
+          html += `<div style="border-top:1px dashed var(--wolf); padding-top:10px; margin-top:4px; display:flex; flex-direction:column; gap:8px">
+            <strong style="color:#fca5a5">👑 QUYỀN SÓI TRÙM: Giết thêm 1 người nữa</strong>
+            <div class="muted">Chọn thêm 1 mục tiêu thứ hai ngoài người đàn Sói đã cắn (bấm lại để hủy):</div>
+            <div class="list">
+              ${aliveIds.map(uid => {
+                const isPackPick = wolfTargets.includes(uid);
+                const sel = n.alphaExtraTarget === uid ? "selected" : "";
+                return `<button class="action-btn ${sel}" ${isPackPick ? "disabled" : ""} onclick="actAlphaExtra('${uid}')">
+                  <span>${pName(uid)} ${isPackPick ? "(Đàn Sói đã chọn)" : ""}</span>
+                  <span>${sel ? "👑 Giết thêm" : "Chọn"}</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }
+      } else if (n.activeGroup === "moon_lady") {
+        html += `<div class="muted">Chọn 1 người để vô hiệu hóa kỹ năng trong suốt Đêm nay (không tác dụng lên Bảo Vệ &amp; kỹ năng Ban ngày):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.moonLadyTarget === uid ? "selected-amber" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('moonLadyTarget','${uid}')">
+            <span>${pName(uid)}</span>
+            <span>${sel ? "🌙 Đã khóa đêm" : "Chọn khóa"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "hypnotist") {
+        html += `<div class="muted">Chọn 1 người để mê hoặc (nếu đêm nay bạn chết, người này sẽ chết thay; không chọn trùng 2 đêm liên tiếp):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.hypnotistTarget === uid ? "selected-amber" : "";
+          const blocked = currentRoom.lastHypnotistTarget === uid;
+          return `<button class="action-btn ${sel}" ${blocked ? "disabled" : ""} onclick="actHypnotist('${uid}')">
+            <span>${pName(uid)} ${blocked ? "(Đã chọn đêm trước)" : ""}</span>
+            <span>${sel ? "🌀 Đang mê hoặc" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "fox") {
+        if (currentRoom.foxLostPower) {
+          html += `<div class="info-pill" style="border-color:var(--wolf)">🦊 Bạn đã <strong>MẤT CHỨC NĂNG</strong> do soi trượt ở đêm trước.</div>`;
+        } else if (n.foxConfirmed) {
+          const picked = toArr(n.foxTargets);
+          const hasWolf = picked.some(uid => isWolfForSeer(players[uid]));
+          html += `<div class="info-pill">
+            🦊 Nhóm 3 người bạn soi: <strong>${picked.map(pName).join(", ")}</strong><br/>
+            Kết quả: <strong style="color:${hasWolf ? "#fca5a5" : "#6ee7b7"}">${hasWolf ? "CÓ ÍT NHẤT 1 MA SÓI TRONG NHÓM NÀY! 🐺" : "KHÔNG CÓ MA SÓI NÀO (Cả 3 là Phe Dân) 👤"}</strong>
+            ${hasWolf ? `<div class="muted" style="margin-top:4px; color:#6ee7b7">✅ Bạn vẫn giữ nguyên chức năng cho đêm sau.</div>` : `<div class="muted" style="margin-top:4px; color:#fca5a5">⚠️ Vì không có Sói nào, bạn sẽ MẤT CHỨC NĂNG từ đêm sau!</div>`}
+          </div>`;
+        } else {
+          const picked = toArr(n.foxTargets);
+          const maxPick = Math.min(3, aliveIds.length);
+          html += `<div class="muted">Chọn ${maxPick} người để soi (${picked.length}/${maxPick}). Lưu ý: Sói Ẩn Mình soi ra Phe Dân. Nếu cả ${maxPick} đều không có Sói, bạn sẽ mất chức năng:</div><div class="list">`;
+          html += aliveIds.map(uid => {
+            const sel = picked.includes(uid) ? "selected-amber" : "";
+            return `<button class="action-btn ${sel}" onclick="actFoxToggle('${uid}')">
+              <span>${pName(uid)} ${uid === myId ? "(Bạn)" : ""}</span>
+              <span>${sel ? "🦊 Đã chọn" : "Chọn"}</span>
+            </button>`;
+          }).join("") + `</div>`;
+          if (picked.length === maxPick) {
+            html += `<button class="btn btn-green" onclick="actFoxConfirm()">🦊 Xác nhận soi ${maxPick} người này</button>`;
+          }
+        }
+      } else if (n.activeGroup === "guard") {
+        html += `<div class="muted">Chọn 1 người để bảo vệ khỏi bị Sói cắn (miễn nhiễm Nguyệt Nữ):</div><div class="list">`;
+        html += aliveIds.map(uid => {
+          const sel = n.guardTarget === uid ? "selected-green" : "";
+          const blocked = currentRoom.lastGuardTarget === uid;
+          return `<button class="action-btn ${sel}" ${blocked ? "disabled" : ""} onclick="actGuard('${uid}')">
+            <span>${pName(uid)} ${blocked ? "(Đã cứu đêm trước)" : ""}</span>
+            <span>${sel ? "🛡️ Đang bảo vệ" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "jailer") {
+        html += `<div class="muted">Chọn 1 người nhốt vào ngục (bảo vệ họ suốt đêm nay):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.jailerTarget === uid ? "selected-green" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('jailerTarget','${uid}')">
+            <span>${pName(uid)}</span><span>${sel ? "⛓️ Đã nhốt" : "Nhốt"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "priest") {
+        if (currentRoom.priestUsed) {
+          html += `<div class="muted">⛪ Bạn đã dùng hết nước thánh rồi.</div>`;
+        } else {
+          html += `<div class="muted">Chọn 1 người ban phước bảo vệ khỏi Sói (1 lần/ván):</div><div class="list">`;
+          html += aliveIds.map(uid => {
+            const sel = n.priestTarget === uid ? "selected-green" : "";
+            return `<button class="action-btn ${sel}" onclick="actPriest('${uid}')">
+              <span>${pName(uid)}</span><span>${sel ? "⛪ Đã ban phước" : "Chọn"}</span>
+            </button>`;
+          }).join("") + `</div>`;
+        }
+      } else if (n.activeGroup === "seer") {
+        if (n.seerTarget) {
+          const isWolf = isWolfForSeer(players[n.seerTarget]);
+          html += `<div class="info-pill">🔮 Kết quả soi <strong>${pName(n.seerTarget)}</strong>: <strong style="color:${isWolf ? "#fca5a5" : "#6ee7b7"}">${isWolf ? "PHE SÓI 🐺" : "PHE DÂN 👤"}</strong></div>`;
+        } else {
+          html += `<div class="muted">Chọn 1 người để soi phe (1 người/đêm):</div><div class="list">`;
+          html += aliveIds.filter(uid => uid !== myId).map(uid => `
+            <button class="action-btn" onclick="setNightField('seerTarget','${uid}')"><span>${pName(uid)}</span><span>👁️ Soi</span></button>
+          `).join("") + `</div>`;
+        }
+      } else if (n.activeGroup === "detective") {
+        const picked = toArr(n.detectiveTargets);
+        if (picked.length === 2) {
+          const same = getEffectiveTeam(players[picked[0]]) === getEffectiveTeam(players[picked[1]]);
+          html += `<div class="info-pill">🕵️ <strong>${pName(picked[0])}</strong> &amp; <strong>${pName(picked[1])}</strong>: <strong style="color:${same ? "#6ee7b7" : "#fca5a5"}">${same ? "CÙNG PHE ✅" : "KHÁC PHE ❌"}</strong></div>`;
+        } else {
+          html += `<div class="muted">Chọn 2 người để kiểm tra có cùng phe không (${picked.length}/2):</div><div class="list">`;
+          html += aliveIds.filter(uid => uid !== myId).map(uid => {
+            const sel = picked.includes(uid) ? "selected-amber" : "";
+            return `<button class="action-btn ${sel}" onclick="actMultiSelect('detectiveTargets','${uid}',2)">
+              <span>${pName(uid)}</span><span>${sel ? "🕵️ Đã chọn" : "Chọn"}</span>
+            </button>`;
+          }).join("") + `</div>`;
+        }
+      } else if (n.activeGroup === "medium") {
+        if (deadIds.length === 0) {
+          html += `<div class="muted">Chưa có ai chết để gọi hồn.</div>`;
+        } else if (n.mediumTarget) {
+          const role = ROLES.find(r => r.id === (players[n.mediumTarget] ? players[n.mediumTarget].roleId : ""));
+          const extra = players[n.mediumTarget] && players[n.mediumTarget].isInfectedWolf ? " (Bị hóa Sói)" : "";
+          html += `<div class="info-pill">👻 Linh hồn <strong>${pName(n.mediumTarget)}</strong> cho biết họ từng là: <strong style="color:#fcd34d">${role ? role.name : "?"}${extra}</strong></div>`;
+        } else {
+          html += `<div class="muted">Chọn 1 người đã chết để xem vai trò thật của họ:</div><div class="list">`;
+          html += deadIds.map(uid => `
+            <button class="action-btn" onclick="setNightField('mediumTarget','${uid}')"><span>${pName(uid)}</span><span>👻 Gọi hồn</span></button>
+          `).join("") + `</div>`;
+        }
+      } else if (n.activeGroup === "wolf_seer") {
+        if (n.wolfSeerTarget) {
+          const role = ROLES.find(r => r.id === (players[n.wolfSeerTarget] ? players[n.wolfSeerTarget].roleId : ""));
+          html += `<div class="info-pill">🔮 <strong>${pName(n.wolfSeerTarget)}</strong> có vai trò: <strong style="color:#fcd34d">${role ? role.name : "?"}</strong></div>`;
+        } else {
+          html += `<div class="muted">Chọn 1 người để xem chính xác chức năng:</div><div class="list">`;
+          html += aliveIds.filter(uid => uid !== myId).map(uid => `
+            <button class="action-btn" onclick="setNightField('wolfSeerTarget','${uid}')"><span>${pName(uid)}</span><span>🔮 Soi vai</span></button>
+          `).join("") + `</div>`;
+        }
+      } else if (n.activeGroup === "witch") {
+        const wolfTargets = getWolfTargets();
+        const allBitten = [...wolfTargets];
+        if (n.alphaExtraTarget && !allBitten.includes(n.alphaExtraTarget)) allBitten.push(n.alphaExtraTarget);
+        const firstVictim = wolfTargets[0] || null;
+        html += `<div class="info-pill">🩸 Đêm nay Sói cắn: <strong>${allBitten.length ? allBitten.map(pName).join(", ") : "Không có ai"}</strong></div>`;
+        html += `<button class="btn ${n.witchSkip ? "btn-amber" : "btn-dark"}" onclick="actWitchSkip()">
+          ${n.witchSkip ? "✅ ĐÃ CHỌN: KHÔNG SỬ DỤNG BÌNH THUỐC (Chờ QT bấm qua)" : "🚫 Không sử dụng bình thuốc (Qua lượt)"}
+        </button>`;
+        if (firstVictim && !currentRoom.witchUsedSave) {
+          html += `<button class="btn ${n.witchSave ? "btn-green" : "btn-dark"}" onclick="actWitchSave()">
+            ${n.witchSave ? "✅ ĐÃ DÙNG BÌNH CỨU " + pName(firstVictim) : "🧪 Dùng bình cứu " + pName(firstVictim)}
+          </button>`;
+        } else if (currentRoom.witchUsedSave) {
+          html += `<div class="muted">🧪 Bạn đã dùng hết bình cứu.</div>`;
+        }
+        if (!currentRoom.witchUsedPoison) {
+          html += `<div class="muted">Hoặc chọn 1 người để dùng bình độc:</div><div class="list">`;
+          html += aliveIds.map(uid => {
+            const sel = n.witchPoisonTarget === uid ? "selected" : "";
+            return `<button class="action-btn ${sel}" onclick="actWitchPoison('${uid}')">
+              <span>${pName(uid)}</span><span>${sel ? "☠️ Đã đầu độc" : "Đầu độc"}</span>
+            </button>`;
+          }).join("") + `</div>`;
+        } else {
+          html += `<div class="muted">☠️ Bạn đã dùng hết bình độc.</div>`;
+        }
+      } else if (n.activeGroup === "silencer") {
+        html += `<div class="muted">Chọn 1 người bị khóa miệng sáng mai:</div><div class="list">`;
+        html += aliveIds.map(uid => {
+          const sel = n.silencerTarget === uid ? "selected-amber" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('silencerTarget','${uid}')">
+            <span>${pName(uid)}</span><span>${sel ? "🤐 Đã khóa" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "white_wolf") {
+        const otherWolves = aliveIds.filter(uid => uid !== myId && isWolfMember(players[uid]));
+        html += `<div class="muted">Chọn 1 con Sói khác để cắn (hoặc bỏ qua):</div><div class="list">`;
+        html += otherWolves.map(uid => {
+          const sel = n.whiteWolfTarget === uid ? "selected" : "";
+          const nextVal = sel ? null : uid;
+          return `<button class="action-btn ${sel}" onclick="setNightField('whiteWolfTarget', ${nextVal ? `'${nextVal}'` : "null"})">
+            <span>${pName(uid)}</span><span>${sel ? "🩸 Đã chọn cắn" : "Cắn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "serial_killer") {
+        html += `<div class="muted">Chọn 1 người để sát hại đêm nay:</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.skTarget === uid ? "selected" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('skTarget','${uid}')">
+            <span>${pName(uid)}</span><span>${sel ? "🔪 Đã chọn giết" : "Giết"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "arsonist") {
+        const doused = toArr(currentRoom.dousedIds);
+        if (doused.length > 0) {
+          html += `<button class="btn ${n.arsonistIgnite ? "btn-red" : "btn-amber"}" onclick="actArsonistIgnite()">
+            ${n.arsonistIgnite ? "🔥 ĐÃ KÍCH HOẠT ĐỐT (" + doused.length + " người)" : "🔥 ĐỐT TOÀN BỘ NGƯỜI ĐÃ TẨM XĂNG (" + doused.length + ")"}
+          </button>`;
+        }
+        html += `<div class="muted">Hoặc chọn 1 người để tẩm xăng đêm nay:</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.arsonistDouse === uid ? "selected-amber" : "";
+          const done = doused.includes(uid);
+          return `<button class="action-btn ${sel}" ${done ? "disabled" : ""} onclick="actArsonistDouse('${uid}')">
+            <span>${pName(uid)} ${done ? "(⛽ Đã tẩm xăng)" : ""}</span><span>${sel ? "⛽ Đang tẩm" : "Tẩm xăng"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "cupid") {
+        const picked = toArr(n.cupidTargets);
+        html += `<div class="muted">Chọn 2 người ghép đôi yêu nhau (${picked.length}/2):</div><div class="list">`;
+        html += aliveIds.map(uid => {
+          const sel = picked.includes(uid) ? "selected-amber" : "";
+          return `<button class="action-btn ${sel}" onclick="actMultiSelect('cupidTargets','${uid}',2)">
+            <span>${pName(uid)}</span><span>${sel ? "💘 Đã chọn" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "wild_child") {
+        html += `<div class="muted">Chọn 1 Hình mẫu (nếu người này chết, bạn sẽ hóa Ma Sói):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.wildChildIdol === uid ? "selected-amber" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('wildChildIdol','${uid}')">
+            <span>${pName(uid)}</span><span>${sel ? "⭐ Đã chọn" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "doppelganger") {
+        html += `<div class="muted">Chọn 1 người để nhân bản (khi họ chết bạn sẽ lấy vai của họ):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = n.doppelTarget === uid ? "selected-amber" : "";
+          return `<button class="action-btn ${sel}" onclick="setNightField('doppelTarget','${uid}')">
+            <span>${pName(uid)}</span><span>${sel ? "🎭 Đã chọn" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      } else if (n.activeGroup === "piper") {
+        const picked = toArr(n.piperTargets);
+        const already = toArr(currentRoom.charmedIds);
+        html += `<div class="muted">Chọn 2 người để thôi miên (${picked.length}/2):</div><div class="list">`;
+        html += aliveIds.filter(uid => uid !== myId).map(uid => {
+          const sel = picked.includes(uid) ? "selected-amber" : "";
+          const done = already.includes(uid);
+          return `<button class="action-btn ${sel}" ${done ? "disabled" : ""} onclick="actMultiSelect('piperTargets','${uid}',2)">
+            <span>${pName(uid)} ${done ? "(Đã thôi miên)" : ""}</span><span>${sel ? "🎵 Đã chọn" : "Chọn"}</span>
+          </button>`;
+        }).join("") + `</div>`;
+      }
+
+      panel.innerHTML = html;
+    }
+
+    // ==================== THẢO LUẬN, VOTE & BIỆN HỘ (NGƯỜI CHƠI TỰ BIỂU QUYẾT SỐNG/CHẾT) ====================
+    function setQuickTime(inputId, sec) { document.getElementById(inputId).value = sec; }
+    function startDiscuss() {
+      const sec = Math.max(10, Number(document.getElementById("inp-discuss-sec").value) || 120);
+      db.ref(`rooms/${roomCode}/phase`).set({ type: "discuss", endTime: Date.now() + sec * 1000, votes: null });
+    }
+    function addTime(extraSec) {
+      const curEnd = (currentRoom.phase && currentRoom.phase.endTime) || Date.now();
+      db.ref(`rooms/${roomCode}/phase/endTime`).set(Math.max(Date.now(), curEnd) + extraSec * 1000);
+    }
+    function startVote() {
+      const sec = Math.max(10, Number(document.getElementById("inp-vote-sec").value) || 45);
+      db.ref(`rooms/${roomCode}/phase`).set({ type: "vote", endTime: Date.now() + sec * 1000, votes: {} });
+    }
+    function finishVote() { db.ref(`rooms/${roomCode}/phase/type`).set("vote_result"); }
+    function resetPhase() {
+      db.ref("rooms/" + roomCode).update({
+        phase: { type: "idle", endTime: 0, votes: null },
+        "voice/defenseId": null
+      });
+    }
+
+    function startDefense(targetId) {
+      lastAutoResolvedEndTime = 0;
+      db.ref("rooms/" + roomCode).update({
+        phase: { type: "defense", defenseId: targetId, endTime: Date.now() + 45000, votes: {} },
+        voice: {
+          allMicOpen: false,
+          defenseId: targetId,
+          allowed: { [targetId]: true },
+          requests: null
+        }
+      });
+    }
+
+    function castDefenseVote(choice) {
+      if (!currentRoom || !currentRoom.phase || currentRoom.phase.type !== "defense") return;
+      if (Date.now() > currentRoom.phase.endTime) return alert("Đã hết giờ biểu quyết!");
+      if (myId === currentRoom.narratorId) return;
+      if (myId === currentRoom.phase.defenseId) return alert("Bạn đang đứng trên đài nên không thể tự biểu quyết!");
+      const me = currentRoom.players[myId];
+      if (!me || !me.alive) return alert("Người đã chết không thể biểu quyết!");
+      if (me.idiotRevealed) return alert("Bạn là Kẻ Ngốc đã bị lật bài nên mất quyền biểu quyết!");
+      db.ref(`rooms/${roomCode}/phase/votes/${myId}`).set(choice);
+    }
+
+    async function resolveDefenseResult() {
+      if (defenseResolving || !currentRoom || !currentRoom.phase || currentRoom.phase.type !== "defense") return;
+      defenseResolving = true;
+      try {
+        const phase = currentRoom.phase;
+        const targetId = phase.defenseId;
+        const players = currentRoom.players || {};
+        const publicName = getDisplayName(targetId, false);
+        const tlName = getDisplayName(targetId, true);
+        const votes = phase.votes || {};
+
+        let liveCount = 0, dieCount = 0;
+        Object.entries(votes).forEach(([vid, choice]) => {
+          const weight = (players[vid] && players[vid].roleId === "mayor") ? 2 : 1;
+          if (choice === "LIVE") liveCount += weight;
+          else if (choice === "DIE") dieCount += weight;
+        });
+
+        const isKilled = dieCount > liveCount;
+        const updates = {
+          "voice/defenseId": null,
+          [`voice/allowed/${targetId}`]: null
+        };
+        let extraNote = "";
+        const dayLogs = [];
+
+        if (isKilled && targetId && players[targetId]) {
+          if (players[targetId].roleId === "idiot" && !players[targetId].idiotRevealed) {
+            updates[`players/${targetId}/idiotRevealed`] = true;
+            extraNote = `${publicName} là Kẻ Ngốc — KHÔNG CHẾT nhưng bị lật bài và mất quyền bỏ phiếu!`;
+            dayLogs.push(`⚖️ Biểu quyết Chết (${dieCount} vs ${liveCount}) nhưng ${tlName} là Kẻ Ngốc nên không chết.`);
+          } else {
+            const deadSet = new Set([targetId]);
+            if (players[targetId].roleId === "elder") {
+              updates.villagePowersLost = true;
+              extraNote = "⚠️ Già Làng bị treo cổ — cả làng mất toàn bộ chức năng!";
+            }
+            applyDeathSideEffects(deadSet, updates);
+            dayLogs.push(`⚖️ Người chơi biểu quyết CHO CHẾT (${dieCount} Chết vs ${liveCount} Sống) — ${tlName} đã bị treo cổ.`);
+            if (extraNote) dayLogs.push(extraNote);
+            if (players[targetId].roleId === "jester") {
+              updates.winner = {
+                title: "🃏 KẺ CHÁN ĐỜI THẮNG!",
+                desc: `${publicName} đã lừa được cả làng treo cổ mình thành công!`,
+                at: Date.now()
+              };
+              dayLogs.push(`🃏 ${tlName} là Kẻ Chán Đời và giành chiến thắng!`);
+            }
+          }
+        } else {
+          dayLogs.push(`🕊️ Người chơi biểu quyết CHO SỐNG (${liveCount} Sống vs ${dieCount} Chết) — ${tlName} được tha.`);
+        }
+
+        updates.phase = {
+          type: "defense_result",
+          targetId: targetId,
+          outcome: isKilled ? "DIE" : "LIVE",
+          liveCount: liveCount,
+          dieCount: dieCount,
+          votes: votes,
+          extraNote: extraNote
+        };
+
+        await db.ref("rooms/" + roomCode).update(updates);
+        appendTimeline(`⚖️ Biểu quyết Ngày ${currentRoom.nightCount || 1}`, dayLogs);
+      } catch (err) {
+        alert("Lỗi chốt biểu quyết: " + err.message);
+      } finally {
+        defenseResolving = false;
+      }
+    }
+
+    function castVote(targetId) {
+      if (!currentRoom || !currentRoom.phase || currentRoom.phase.type !== "vote") return;
+      if (Date.now() > currentRoom.phase.endTime) return alert("Đã hết giờ bỏ phiếu!");
+      if (myId === currentRoom.narratorId) return;
+      const me = currentRoom.players[myId];
+      if (!me || !me.alive) return alert("Người đã chết không thể bỏ phiếu!");
+      if (me.idiotRevealed) return alert("Bạn là Kẻ Ngốc đã bị lật bài nên mất quyền bỏ phiếu!");
+      db.ref(`rooms/${roomCode}/phase/votes/${myId}`).set(targetId);
+    }
+
+    function renderPhase(canControl, isNarrator) {
+      const phase = currentRoom.phase || { type: "idle" };
+      const banner = document.getElementById("phase-banner");
+      const hub = document.getElementById("mod-control-hub");
+      const votePanel = document.getElementById("vote-panel");
+      const resultPanel = document.getElementById("vote-result-panel");
+      const modCtrl = document.getElementById("phase-mod-controls");
+      const timerEl = document.getElementById("timer-display");
+      const players = currentRoom.players || {};
+      const aliveIds = getAlivePlayerIds();
+      const pName = (uid) => (uid && players[uid] ? escapeHtml(getDisplayName(uid, canControl)) : "?");
+
+      hub.classList.toggle("hidden", !(canControl && phase.type === "idle"));
+      const flags = [];
+      if (currentRoom.anonymousMode) flags.push("🎭 Chế độ Tên Ẩn Danh đang BẬT (người chơi không thấy tên thật nhau)");
+      if (currentRoom.villagePowersLost) flags.push("⚠️ Phe Dân đã mất chức năng (Già Làng chết oan)");
+      if (currentRoom.foxLostPower) flags.push("🦊 Hồ Ly đã mất chức năng (soi trượt)");
+      if (currentRoom.wolfDoubleBiteNextNight) flags.push("🐺 Đêm sau Sói được cắn 2 người (Sói Con chết)");
+      aliveIds.forEach(uid => {
+        if (players[uid].roleId === "elder") {
+          const lv = getElderLives(players[uid]);
+          flags.push(`👴 Già Làng (${pName(uid)}) đang còn ${lv}/2 mạng`);
+        }
+      });
+      const flagsEl = document.getElementById("mod-status-flags");
+      flagsEl.classList.toggle("hidden", flags.length === 0);
+      flagsEl.innerHTML = flags.join("<br/>");
+
+      const showBanner = ["discuss", "vote", "vote_result", "defense", "defense_result", "night_result"].includes(phase.type);
+      banner.classList.toggle("hidden", !showBanner);
+      banner.classList.toggle("vote-mode", phase.type === "vote" || phase.type === "vote_result");
+      banner.classList.toggle("morning-mode", ["night_result", "defense", "defense_result"].includes(phase.type));
+      votePanel.classList.add("hidden");
+      resultPanel.classList.add("hidden");
+      modCtrl.classList.toggle("hidden", !canControl);
+
+      if (phase.type === "night_result") {
+        timerEl.classList.add("hidden");
+        document.getElementById("phase-title").textContent = "☀️ TRỜI SÁNG RỒI!";
+        document.getElementById("phase-sub").textContent = "Kết quả đêm qua";
+        const deadIds = toArr(phase.deadIds);
+        const silencedName = phase.silencedId && players[phase.silencedId] ? getDisplayName(phase.silencedId, canControl) : null;
+        let msg = deadIds.length
+          ? `Đêm qua có ${deadIds.length} người đã bị giết (đánh dấu ✕): ${deadIds.map(id => getDisplayName(id, canControl)).join(", ")}.`
+          : "Đêm qua là một đêm bình yên, không có ai bị chết!";
+        if (silencedName) msg += ` 🤐 ${silencedName} bị khóa miệng hôm nay.`;
+        document.getElementById("phase-desc").textContent = msg;
+        if (canControl) {
+          modCtrl.innerHTML = `
+            <button class="btn" style="flex:1" onclick="startDiscuss()">💬 Bắt đầu thảo luận</button>
+            <button class="btn btn-dark btn-sm" onclick="resetPhase()">Đóng</button>
+          `;
+        }
+      } else if (phase.type === "discuss") {
+        timerEl.classList.remove("hidden");
+        document.getElementById("phase-title").textContent = "💬 ĐANG THẢO LUẬN";
+        document.getElementById("phase-sub").textContent = "Ban ngày";
+        document.getElementById("phase-desc").textContent = "Cả làng thảo luận tìm Ma Sói. Quản trò có thể dừng bất cứ lúc nào.";
+        if (canControl) {
+          modCtrl.innerHTML = `
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="addTime(30)">+30 giây</button>
+            <button class="btn btn-amber btn-sm" style="flex:2" onclick="startVote()">⏹️ Dừng &amp; Mở Vote</button>
+            <button class="btn btn-dark btn-sm" onclick="resetPhase()">Hủy</button>
+          `;
+        }
+      } else if (phase.type === "vote") {
+        timerEl.classList.remove("hidden");
+        const votes = phase.votes || {};
+        document.getElementById("phase-title").textContent = "🗳️ ĐANG BỎ PHIẾU";
+        document.getElementById("phase-sub").textContent = `${Object.keys(votes).length}/${aliveIds.length} đã vote`;
+        document.getElementById("phase-desc").textContent = "Chọn 1 người đưa lên đài biện hộ hoặc chọn Bỏ phiếu trắng.";
+
+        const me = players[myId];
+        const canVote = !isNarrator && me && me.alive && !me.idiotRevealed;
+        votePanel.classList.remove("hidden");
+        if (canVote) {
+          const myChoice = votes[myId] || null;
+          const playerBtns = aliveIds.map(id => {
+            const sel = myChoice === id ? "selected-amber" : "";
+            return `<button class="action-btn ${sel}" onclick="castVote('${id}')">
+              <span>${pName(id)} ${id === myId ? "(Bạn)" : ""}</span>
+              <span>${sel ? "✅ Đã chọn" : "Vote lên đài"}</span>
+            </button>`;
+          }).join("");
+          const blankSel = myChoice === "BLANK" ? "selected-green" : "";
+          votePanel.innerHTML = playerBtns + `<button class="action-btn ${blankSel}" onclick="castVote('BLANK')">
+            <span>⬜ Bỏ phiếu trắng (Không loại ai)</span><span>${blankSel ? "✅ Đã chọn" : "Chọn"}</span>
+          </button>`;
+        } else {
+          const reason = isNarrator ? "Bạn là Quản trò — đang chờ người chơi bỏ phiếu..."
+            : (me && me.idiotRevealed ? "Bạn là Kẻ Ngốc đã bị lật bài nên mất quyền bỏ phiếu." : "Bạn đã chết nên chỉ có thể theo dõi.");
+          votePanel.innerHTML = `<div class="muted">${reason}</div>`;
+        }
+        if (canControl) {
+          modCtrl.innerHTML = `
+            <button class="btn btn-dark btn-sm" onclick="addTime(15)">+15s</button>
+            <button class="btn btn-green btn-sm" style="flex:1" onclick="finishVote()">📊 Chốt &amp; Công bố kết quả</button>
+          `;
+        }
+      } else if (phase.type === "vote_result") {
+        timerEl.classList.add("hidden");
+        document.getElementById("phase-title").textContent = "📊 KẾT QUẢ BỎ PHIẾU";
+        const votes = phase.votes || {};
+        const tally = {}, votersByTarget = {};
+        Object.entries(votes).forEach(([vid, tid]) => {
+          const weight = (players[vid] && players[vid].roleId === "mayor") ? 2 : 1;
+          tally[tid] = (tally[tid] || 0) + weight;
+          const vLabel = getDisplayName(vid, canControl) + (weight === 2 ? " (x2)" : "");
+          (votersByTarget[tid] = votersByTarget[tid] || []).push(vLabel);
+        });
+        const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+        document.getElementById("phase-sub").textContent = `${Object.keys(votes).length} người vote`;
+
+        let topPlayerId = null;
+        let summaryText = "Không có ai bị đưa lên đài.";
+        if (sorted.length > 0) {
+          const [topId, topCount] = sorted[0];
+          const isTie = sorted.length > 1 && sorted[1][1] === topCount;
+          if (isTie) {
+            const scape = aliveIds.find(uid => players[uid].roleId === "scapegoat");
+            if (scape) {
+              topPlayerId = scape;
+              summaryText = `Hòa phiếu (${topCount}) — Kẻ Thế Thân (${getDisplayName(scape, canControl)}) bị đưa lên đài thay!`;
+            } else {
+              summaryText = `Hòa phiếu (${topCount} phiếu) — Không ai bị đưa lên đài!`;
+            }
+          } else if (topId === "BLANK") {
+            summaryText = `Phiếu trắng thắng (${topCount} phiếu) — Không ai bị đưa lên đài!`;
+          } else {
+            topPlayerId = topId;
+            summaryText = `${getDisplayName(topId, canControl)} nhận nhiều phiếu nhất (${topCount} phiếu) — Đưa lên đài để cả làng biểu quyết Sống / Chết!`;
+          }
+        }
+        document.getElementById("phase-desc").textContent = summaryText;
+
+        resultPanel.classList.remove("hidden");
+        resultPanel.innerHTML = sorted.length
+          ? sorted.map(([tid, cnt]) => {
+              const label = tid === "BLANK" ? "⬜ Phiếu trắng" : escapeHtml(getDisplayName(tid, canControl));
+              return `<div class="item" style="flex-direction:column; align-items:stretch; gap:4px">
+                <div class="between"><strong>${label}</strong><span class="tag tag-solo">${cnt} phiếu</span></div>
+                <div class="muted" style="font-size:12px">Bởi: ${votersByTarget[tid].map(escapeHtml).join(", ")}</div>
+              </div>`;
+            }).join("")
+          : `<div class="muted" style="text-align:center">Chưa có ai bỏ phiếu.</div>`;
+
+        if (canControl) {
+          const defBtn = topPlayerId
+            ? `<button class="btn btn-amber btn-sm" style="flex:1" onclick="startDefense('${topPlayerId}')">⚖️ Đưa ${pName(topPlayerId)} lên đài (Biểu quyết Sống/Chết)</button>`
+            : "";
+          modCtrl.innerHTML = `${defBtn}<button class="btn btn-dark btn-sm" onclick="resetPhase()">Đóng</button>`;
+        }
+      } else if (phase.type === "defense") {
+        timerEl.classList.remove("hidden");
+        const defId = phase.defenseId;
+        const defName = pName(defId);
+        const votes = phase.votes || {};
+        const eligibleIds = aliveIds.filter(id => id !== defId && !players[id]?.idiotRevealed);
+
+        let liveCnt = 0, dieCnt = 0;
+        Object.entries(votes).forEach(([vid, ch]) => {
+          const w = (players[vid] && players[vid].roleId === "mayor") ? 2 : 1;
+          if (ch === "LIVE") liveCnt += w;
+          else if (ch === "DIE") dieCnt += w;
+        });
+
+        document.getElementById("phase-title").textContent = `⚖️ ${getDisplayName(defId, canControl)} LÊN ĐÀI BIỆN HỘ`;
+        document.getElementById("phase-sub").textContent = `${Object.keys(votes).length}/${eligibleIds.length} đã biểu quyết`;
+        document.getElementById("phase-desc").textContent = defId === myId
+          ? "🎙️ Mic của bạn đã mở! Hãy biện hộ — cả làng đang tự bấm chọn CHO SỐNG hay CHO CHẾT."
+          : `Nghe ${getDisplayName(defId, canControl)} biện hộ và bấm chọn CHO SỐNG hoặc CHO CHẾT (hết giờ hệ thống tự chốt theo đa số phiếu).`;
+
+        const me = players[myId];
+        const canVote = !isNarrator && me && me.alive && !me.idiotRevealed && myId !== defId;
+        votePanel.classList.remove("hidden");
+
+        let panelHtml = `<div class="tally-bar">
+          <span style="color:#6ee7b7">💚 ${liveCnt} Sống</span>
+          <span class="muted">|</span>
+          <span style="color:#fca5a5">💀 ${dieCnt} Chết</span>
+        </div>`;
+
+        if (canVote) {
+          const myChoice = votes[myId] || null;
+          panelHtml += `
+            <button class="action-btn ${myChoice === "LIVE" ? "selected-green" : ""}" onclick="castDefenseVote('LIVE')">
+              <span>💚 CHO SỐNG (Tha cho ${defName})</span>
+              <span>${myChoice === "LIVE" ? "✅ Đã chọn" : "Chọn"}</span>
+            </button>
+            <button class="action-btn ${myChoice === "DIE" ? "selected" : ""}" onclick="castDefenseVote('DIE')">
+              <span>💀 CHO CHẾT (Treo cổ ${defName})</span>
+              <span>${myChoice === "DIE" ? "✅ Đã chọn" : "Chọn"}</span>
+            </button>
+          `;
+        } else {
+          const reason = isNarrator ? "Bạn là Quản trò — người chơi đang tự biểu quyết Sống / Chết (hết giờ sẽ tự xử theo đa số)."
+            : (myId === defId ? "Bạn đang đứng trên đài biện hộ — không thể tự biểu quyết."
+            : (me && me.idiotRevealed ? "Bạn là Kẻ Ngốc đã bị lật bài nên mất quyền biểu quyết." : "Bạn đã chết nên chỉ có thể theo dõi."));
+          panelHtml += `<div class="muted">${reason}</div>`;
+        }
+        votePanel.innerHTML = panelHtml;
+
+        if (canControl && defId) {
+          modCtrl.innerHTML = `
+            <button class="btn btn-dark btn-sm" onclick="addTime(15)">+15s</button>
+            <button class="btn btn-green btn-sm" style="flex:1" onclick="resolveDefenseResult()">⚡ Chốt sớm theo phiếu người chơi</button>
+          `;
+        }
+      } else if (phase.type === "defense_result") {
+        timerEl.classList.add("hidden");
+        const targetId = phase.targetId;
+        const targetName = getDisplayName(targetId, canControl);
+        const isKilled = phase.outcome === "DIE";
+        const liveCount = Number(phase.liveCount || 0);
+        const dieCount = Number(phase.dieCount || 0);
+
+        const liveVoters = [], dieVoters = [];
+        Object.entries(phase.votes || {}).forEach(([vid, ch]) => {
+          const w = (players[vid] && players[vid].roleId === "mayor") ? 2 : 1;
+          const label = getDisplayName(vid, canControl) + (w === 2 ? " (x2)" : "");
+          if (ch === "LIVE") liveVoters.push(label);
+          else if (ch === "DIE") dieVoters.push(label);
+        });
+
+        document.getElementById("phase-title").textContent = `⚖️ KẾT QUẢ BIỂU QUYẾT: ${targetName}`;
+        document.getElementById("phase-sub").textContent = isKilled ? "💀 ĐÃ TREO CỔ" : "💚 ĐƯỢC THA SỐNG";
+        document.getElementById("phase-desc").textContent = phase.extraNote
+          ? phase.extraNote
+          : (isKilled
+              ? `Cả làng đã biểu quyết CHO CHẾT (${dieCount} Chết vs ${liveCount} Sống) — ${targetName} đã bị treo cổ!`
+              : `Cả làng đã biểu quyết CHO SỐNG (${liveCount} Sống vs ${dieCount} Chết) — ${targetName} được tha!`);
+
+        resultPanel.classList.remove("hidden");
+        resultPanel.innerHTML = `
+          <div class="item" style="flex-direction:column; align-items:stretch; gap:4px; border-color:rgba(16,185,129,0.45)">
+            <div class="between"><strong style="color:#6ee7b7">💚 CHO SỐNG</strong><span class="tag tag-villager">${liveCount} phiếu</span></div>
+            <div class="muted" style="font-size:12px">${liveVoters.length ? "Bởi: " + liveVoters.map(escapeHtml).join(", ") : "Không có ai chọn"}</div>
+          </div>
+          <div class="item" style="flex-direction:column; align-items:stretch; gap:4px; border-color:rgba(239,68,68,0.45)">
+            <div class="between"><strong style="color:#fca5a5">💀 CHO CHẾT</strong><span class="tag tag-wolf">${dieCount} phiếu</span></div>
+            <div class="muted" style="font-size:12px">${dieVoters.length ? "Bởi: " + dieVoters.map(escapeHtml).join(", ") : "Không có ai chọn"}</div>
+          </div>
+        `;
+
+        if (canControl) {
+          modCtrl.innerHTML = `<button class="btn btn-dark btn-sm" style="flex:1" onclick="resetPhase()">Xong / Đóng thông báo</button>`;
+        }
+      }
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      if (!currentRoom || !currentRoom.phase) return;
+      const { type, endTime } = currentRoom.phase;
+      if (type !== "discuss" && type !== "vote" && type !== "defense") { lastTickSec = -1; return; }
+      const remainMs = Math.max(0, (endTime || 0) - Date.now());
+      const totalSec = Math.ceil(remainMs / 1000);
+      const el = document.getElementById("timer-display");
+      el.textContent = totalSec > 0 ? `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}` : "HẾT GIỜ!";
+      el.classList.toggle("urgent", totalSec <= 10);
+
+      if (totalSec > 0 && totalSec <= 10 && totalSec !== lastTickSec) {
+        lastTickSec = totalSec;
+        playSfx("tick");
+      } else if (totalSec > 10 || totalSec === 0) {
+        lastTickSec = totalSec;
+      }
+
+      if (type === "defense" && remainMs === 0 && isController() && endTime && lastAutoResolvedEndTime !== endTime) {
+        lastAutoResolvedEndTime = endTime;
+        resolveDefenseResult();
+      }
+    }
+    setInterval(updateTimerDisplay, 250);
+
+    // ==================== VOICE CHAT (MIC + LOA + TEST) ====================
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function testSpeakerSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return alert("Trình duyệt không hỗ trợ Web Audio.");
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.18, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.24);
+      });
+      unlockSpeakers(true);
+    }
+
+    function unlockSpeakers(silent) {
+      ensureAudioContext();
+      needSpeakerUnlock = false;
+      const audios = document.querySelectorAll("#voice-audio-container audio");
+      audios.forEach(a => {
+        a.muted = speakerMuted;
+        a.volume = 1.0;
+        a.play().catch(() => { needSpeakerUnlock = true; });
+      });
+      if (!silent) testSpeakerSound();
+      if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+    }
+
+    function toggleSpeakerMute() {
+      speakerMuted = !speakerMuted;
+      document.querySelectorAll("#voice-audio-container audio").forEach(a => {
+        a.muted = speakerMuted;
+        if (!speakerMuted) a.play().catch(() => { needSpeakerUnlock = true; });
+      });
+      if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+    }
+
+    function startMicMeter(stream) {
+      stopMicMeter();
+      const ctx = ensureAudioContext();
+      if (!ctx || !stream) return;
+      try {
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        micMeterInterval = setInterval(() => {
+          const fill = document.getElementById("mic-meter-fill");
+          if (!fill) return;
+          if (!localMicEnabled) { fill.style.width = "0%"; return; }
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const pct = Math.min(100, Math.round((sum / data.length) * 2.2));
+          fill.style.width = pct + "%";
+        }, 110);
+      } catch (e) {}
+    }
+
+    function stopMicMeter() {
+      if (micMeterInterval) { clearInterval(micMeterInterval); micMeterInterval = null; }
+    }
+
+    async function joinVoice() {
+      if (voiceJoined || !roomCode) return;
+      ensureAudioContext();
+      try {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+        } catch (micErr) {
+          alert("Không mở được micro (" + micErr.message + "). Bạn vẫn vào được chế độ NGHE LOA.");
+          localStream = null;
+        }
+        if (localStream) {
+          localStream.getAudioTracks().forEach(t => { t.enabled = false; });
+          startMicMeter(localStream);
+        }
+
+        voiceJoined = true;
+        localMicEnabled = false;
+        speakerMuted = false;
+        needSpeakerUnlock = false;
+        lastAllowedSpeak = false;
+        peerStates = {};
+        pendingIce = {};
+        processedIceKeys = {};
+        handledOffers = {};
+
+        await db.ref(`rtc/${roomCode}/signals/${myId}`).remove();
+        db.ref(`rtc/${roomCode}/signals/${myId}`).onDisconnect().remove();
+
+        rtcSignalsRef = db.ref(`rtc/${roomCode}/signals/${myId}`);
+        rtcSignalsRef.on("child_added", (snap) => handleSignal(snap.key, snap.val()));
+        rtcSignalsRef.on("child_changed", (snap) => handleSignal(snap.key, snap.val()));
+
+        const myPeerRef = db.ref(`rtc/${roomCode}/peers/${myId}`);
+        myPeerRef.onDisconnect().remove();
+        await myPeerRef.set({ joinedAt: Date.now() });
+
+        rtcPeersRef = db.ref(`rtc/${roomCode}/peers`);
+        rtcPeersRef.on("value", (snap) => {
+          const peers = snap.val() || {};
+          const activePeerIds = Object.keys(peers).filter(id => id !== myId);
+          Object.keys(peerConns).forEach(pid => {
+            if (!activePeerIds.includes(pid)) closePeer(pid);
+          });
+          activePeerIds.forEach(pid => {
+            if (!peerConns[pid]) createPeerConnection(pid, myId < pid);
+          });
+          if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+        });
+
+        testSpeakerSound();
+      } catch (err) {
+        alert("Lỗi kết nối Voice: " + err.message);
+      }
+    }
+
+    async function flushPendingIce(peerId, pc) {
+      const list = pendingIce[peerId] || [];
+      pendingIce[peerId] = [];
+      for (const c of list) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+      }
+    }
+
+    async function handleSignal(fromId, data) {
+      if (!data || !voiceJoined) return;
+      try {
+        if (data.offer && handledOffers[fromId] !== data.offer.sdp) {
+          handledOffers[fromId] = data.offer.sdp;
+          const pc = peerConns[fromId] || createPeerConnection(fromId, false);
+          await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          await flushPendingIce(fromId, pc);
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await db.ref(`rtc/${roomCode}/signals/${fromId}/${myId}`).update({
+            answer: { type: ans.type, sdp: ans.sdp }
+          });
+        }
+        if (data.answer && peerConns[fromId]) {
+          const pc = peerConns[fromId];
+          if (pc.signalingState === "have-local-offer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            await flushPendingIce(fromId, pc);
+          }
+        }
+        if (data.ice) {
+          if (!processedIceKeys[fromId]) processedIceKeys[fromId] = new Set();
+          if (!pendingIce[fromId]) pendingIce[fromId] = [];
+          const pc = peerConns[fromId];
+          for (const [k, cand] of Object.entries(data.ice)) {
+            if (processedIceKeys[fromId].has(k)) continue;
+            processedIceKeys[fromId].add(k);
+            if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+              pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            } else {
+              pendingIce[fromId].push(cand);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function createPeerConnection(peerId, isInitiator) {
+      if (peerConns[peerId]) return peerConns[peerId];
+      const pc = new RTCPeerConnection(ICE_CONFIG);
+      peerConns[peerId] = pc;
+      peerStates[peerId] = "connecting";
+
+      if (localStream && localStream.getAudioTracks().length > 0) {
+        localStream.getAudioTracks().forEach(track => pc.addTrack(track, localStream));
+      } else {
+        try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (e) {}
+      }
+
+      pc.ontrack = (e) => {
+        const stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+        let audio = document.getElementById("audio-" + peerId);
+        if (!audio) {
+          audio = document.createElement("audio");
+          audio.id = "audio-" + peerId;
+          audio.autoplay = true;
+          audio.playsInline = true;
+          audio.setAttribute("playsinline", "");
+          audio.setAttribute("webkit-playsinline", "");
+          document.getElementById("voice-audio-container").appendChild(audio);
+        }
+        audio.srcObject = stream;
+        audio.muted = speakerMuted;
+        audio.volume = 1.0;
+        audio.play().catch(() => {
+          needSpeakerUnlock = true;
+          if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+        });
+      };
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && roomCode) {
+          db.ref(`rtc/${roomCode}/signals/${peerId}/${myId}/ice`).push(e.candidate.toJSON());
+        }
+      };
+
+      const onState = () => {
+        const st = pc.iceConnectionState || pc.connectionState;
+        if (st === "connected" || st === "completed") peerStates[peerId] = "connected";
+        else if (st === "failed" || st === "disconnected") peerStates[peerId] = "failed";
+        else peerStates[peerId] = "connecting";
+        if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+      };
+      pc.oniceconnectionstatechange = onState;
+      pc.onconnectionstatechange = onState;
+
+      if (isInitiator) {
+        pc.createOffer({ offerToReceiveAudio: true }).then(offer => {
+          return pc.setLocalDescription(offer).then(() => {
+            db.ref(`rtc/${roomCode}/signals/${peerId}/${myId}`).update({
+              offer: { type: offer.type, sdp: offer.sdp }
+            });
+          });
+        }).catch(() => {});
+      }
+      return pc;
+    }
+
+    function closePeer(peerId) {
+      if (peerConns[peerId]) {
+        try { peerConns[peerId].close(); } catch (e) {}
+        delete peerConns[peerId];
+      }
+      delete peerStates[peerId];
+      delete pendingIce[peerId];
+      delete processedIceKeys[peerId];
+      delete handledOffers[peerId];
+      const audio = document.getElementById("audio-" + peerId);
+      if (audio) audio.remove();
+      if (roomCode) db.ref(`rtc/${roomCode}/signals/${myId}/${peerId}`).remove();
+    }
+
+    function leaveVoice() {
+      stopMicMeter();
+      if (rtcPeersRef) { rtcPeersRef.off(); rtcPeersRef = null; }
+      if (rtcSignalsRef) { rtcSignalsRef.off(); rtcSignalsRef = null; }
+      Object.keys(peerConns).forEach(closePeer);
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      if (roomCode && voiceJoined) {
+        db.ref(`rtc/${roomCode}/peers/${myId}`).remove();
+        db.ref(`rtc/${roomCode}/signals/${myId}`).remove();
+      }
+      voiceJoined = false;
+      localMicEnabled = false;
+      speakerMuted = false;
+      needSpeakerUnlock = false;
+      lastAllowedSpeak = false;
+      if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+    }
+
+    function setLocalMic(on) {
+      ensureAudioContext();
+      if (on && !localStream) return alert("Máy bạn chưa cấp quyền Micro nên chỉ có thể nghe loa.");
+      localMicEnabled = !!on;
+      if (localStream) {
+        localStream.getAudioTracks().forEach(t => { t.enabled = localMicEnabled; });
+      }
+      if (currentRoom) syncMicPermissionAndRenderVoice(isController(), currentRoom.narratorId === myId);
+    }
+
+    function requestMic() {
+      if (!roomCode) return;
+      const cur = currentRoom.voice && currentRoom.voice.requests && currentRoom.voice.requests[myId];
+      db.ref(`rooms/${roomCode}/voice/requests/${myId}`).set(cur ? null : Date.now());
+    }
+    function modApproveMic(uid) {
+      db.ref(`rooms/${roomCode}/voice`).update({
+        [`allowed/${uid}`]: true,
+        [`requests/${uid}`]: null
+      });
+    }
+    function modDenyMic(uid) { db.ref(`rooms/${roomCode}/voice/requests/${uid}`).set(null); }
+    function modRevokeMic(uid) { db.ref(`rooms/${roomCode}/voice/allowed/${uid}`).set(null); }
+    function modToggleAllMic(open) {
+      const updates = { allMicOpen: !!open };
+      if (!open) { updates.allowed = null; updates.defenseId = null; }
+      db.ref(`rooms/${roomCode}/voice`).update(updates);
+    }
+
+    function syncMicPermissionAndRenderVoice(canControl, isNarrator) {
+      const voice = currentRoom.voice || {};
+      const players = currentRoom.players || {};
+      const allowedToSpeak = canControl || !!voice.allMicOpen || !!(voice.allowed && voice.allowed[myId]) || voice.defenseId === myId;
+
+      if (voiceJoined) {
+        if (!allowedToSpeak) {
+          localMicEnabled = false;
+          if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = false; });
+        } else if (!lastAllowedSpeak && !canControl && localStream) {
+          localMicEnabled = true;
+          localStream.getAudioTracks().forEach(t => { t.enabled = true; });
+        }
+      }
+      lastAllowedSpeak = allowedToSpeak;
+
+      const statusTag = document.getElementById("voice-status-tag");
+      const bodyEl = document.getElementById("voice-body");
+
+      if (!voiceJoined) {
+        statusTag.textContent = "Chưa vào Voice";
+        statusTag.className = "tag tag-mod";
+      } else if (allowedToSpeak && localMicEnabled) {
+        statusTag.textContent = "🎙️ Đang mở mic";
+        statusTag.className = "tag tag-villager";
+      } else if (allowedToSpeak) {
+        statusTag.textContent = "Đã duyệt (Đang tắt)";
+        statusTag.className = "tag tag-solo";
+      } else {
+        statusTag.textContent = "🔇 Mic bị khóa";
+        statusTag.className = "tag tag-wolf";
+      }
+
+      let html = "";
+      if (!voiceJoined) {
+        html += `<button class="btn btn-green" onclick="joinVoice()">🎧 Tham gia Voice (Bật Loa &amp; Mic)</button>`;
+        html += `<button class="btn btn-dark btn-sm" onclick="testSpeakerSound()">🔊 Test Loa trước</button>`;
+      } else {
+        if (needSpeakerUnlock) {
+          html += `<button class="btn btn-amber" onclick="unlockSpeakers(false)">🔊 BẤM VÀO ĐÂY ĐỂ MỞ LOA NGHE NGƯỜI KHÁC</button>`;
+        }
+        html += `<div class="row">`;
+        if (allowedToSpeak) {
+          html += `<button class="btn ${localMicEnabled ? "mic-live" : "btn-dark"}" style="flex:1" onclick="setLocalMic(${!localMicEnabled})">
+            ${localMicEnabled ? "🎙️ ĐANG NÓI (Bấm tắt)" : "🔇 Bật Mic để nói"}
+          </button>`;
+        } else {
+          const requested = !!(voice.requests && voice.requests[myId]);
+          html += `<button class="btn ${requested ? "btn-amber" : "btn-dark"}" style="flex:1" onclick="requestMic()">
+            ${requested ? "✋ Đang chờ QT duyệt..." : "✋ Xin Quản trò bật mic"}
+          </button>`;
+        }
+        html += `<button class="btn ${speakerMuted ? "btn-red" : "btn-dark"} btn-sm" onclick="toggleSpeakerMute()">${speakerMuted ? "🔇 Loa tắt" : "🔊 Loa bật"}</button>`;
+        html += `<button class="btn btn-dark btn-sm" onclick="leaveVoice()">Thoát</button></div>`;
+
+        html += `
+          <div class="row">
+            <div style="flex:1">
+              <div class="muted" style="font-size:11px; margin-bottom:3px">Độ lớn Mic của bạn:</div>
+              <div class="meter-track"><div id="mic-meter-fill" class="meter-fill"></div></div>
+            </div>
+            <button class="btn btn-dark btn-sm" onclick="unlockSpeakers(false)">🔊 Test Loa</button>
+          </div>
+        `;
+
+        const pIds = Object.keys(peerStates);
+        const connectedNames = pIds.filter(id => peerStates[id] === "connected").map(id => escapeHtml(getDisplayName(id, canControl)));
+        const connectingCount = pIds.filter(id => peerStates[id] === "connecting").length;
+        const failedCount = pIds.filter(id => peerStates[id] === "failed").length;
+        let connText = "🔊 Chưa có người khác bấm vào Voice.";
+        if (connectedNames.length > 0) connText = `🔊 Đã nối loa với (${connectedNames.length}): <strong style="color:#6ee7b7">${connectedNames.join(", ")}</strong>`;
+        else if (connectingCount > 0) connText = `⏳ Đang kết nối âm thanh với ${connectingCount} người...`;
+        if (failedCount > 0) connText += ` <span style="color:#fca5a5">(${failedCount} máy bị mạng chặn P2P — thử đổi 4G/Wi-Fi)</span>`;
+        html += `<div class="muted" style="font-size:12px">${connText}</div>`;
+      }
+
+      if (canControl) {
+        const reqIds = Object.keys(voice.requests || {}).filter(id => players[id]);
+        const allowedIds = Object.keys(voice.allowed || {}).filter(id => players[id]);
+        html += `
+          <div class="row" style="margin-top:4px">
+            <button class="btn ${voice.allMicOpen ? "btn-green" : "btn-dark"} btn-sm" style="flex:1" onclick="modToggleAllMic(true)">🔊 Mở mic tất cả</button>
+            <button class="btn ${!voice.allMicOpen ? "btn-red" : "btn-dark"} btn-sm" style="flex:1" onclick="modToggleAllMic(false)">🔇 Tắt mic tất cả</button>
+          </div>
+        `;
+        if (reqIds.length > 0) {
+          html += `<div class="muted" style="color:#fcd34d; font-weight:600">✋ Yêu cầu xin nói (${reqIds.length}):</div>`;
+          html += reqIds.map(uid => `
+            <div class="item">
+              <strong>${escapeHtml(getDisplayName(uid, true))}</strong>
+              <div class="row">
+                <button class="btn btn-green btn-sm" onclick="modApproveMic('${uid}')">✅ Duyệt</button>
+                <button class="btn btn-dark btn-sm" onclick="modDenyMic('${uid}')">❌</button>
+              </div>
+            </div>
+          `).join("");
+        }
+        if (allowedIds.length > 0 && !voice.allMicOpen) {
+          html += `<div class="muted">🎙️ Đang được phép bật mic:</div>`;
+          html += allowedIds.map(uid => `
+            <div class="item">
+              <span>${escapeHtml(getDisplayName(uid, true))} ${voice.defenseId === uid ? `<span class="tag tag-wolf">Biện hộ</span>` : ""}</span>
+              <button class="btn btn-red btn-sm" onclick="modRevokeMic('${uid}')">🔇 Tắt mic</button>
+            </div>
+          `).join("");
+        }
+      } else {
+        if (voice.allMicOpen) {
+          html += `<div class="muted" style="color:#6ee7b7">🔊 Quản trò đang mở mic cho tất cả mọi người.</div>`;
+        } else {
+          const speakers = Object.keys(voice.allowed || {}).filter(id => players[id]).map(id => escapeHtml(getDisplayName(id, false)));
+          if (speakers.length) {
+            html += `<div class="muted">🎙️ Đang được phép nói: <strong style="color:#f3f5f9">${speakers.join(", ")}</strong></div>`;
+          }
+        }
+      }
+
+      bodyEl.innerHTML = html;
+    }
+
+    // ==================== CHAT PHÂN QUYỀN (SỐNG / SÓI / CHẾT) ====================
+    function attachChatListeners(code) {
+      detachChatListeners();
+      chatAliveRef = db.ref(`chats/${code}/alive`).limitToLast(60);
+      chatAliveRef.on("value", (snap) => {
+        chatAliveMsgs = Object.values(snap.val() || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+        renderChatPermissionsAndMessages();
+      });
+      chatWolfRef = db.ref(`chats/${code}/wolf`).limitToLast(60);
+      chatWolfRef.on("value", (snap) => {
+        chatWolfMsgs = Object.values(snap.val() || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+        renderChatPermissionsAndMessages();
+      });
+      chatDeadRef = db.ref(`chats/${code}/dead`).limitToLast(60);
+      chatDeadRef.on("value", (snap) => {
+        chatDeadMsgs = Object.values(snap.val() || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+        renderChatPermissionsAndMessages();
+      });
+    }
+
+    function detachChatListeners() {
+      if (chatAliveRef) { chatAliveRef.off(); chatAliveRef = null; }
+      if (chatWolfRef) { chatWolfRef.off(); chatWolfRef = null; }
+      if (chatDeadRef) { chatDeadRef.off(); chatDeadRef = null; }
+      chatAliveMsgs = [];
+      chatWolfMsgs = [];
+      chatDeadMsgs = [];
+    }
+
+    function switchChatTab(tab) {
+      if (!currentRoom) return;
+      const isNarrator = currentRoom.narratorId === myId;
+      const me = currentRoom.players && currentRoom.players[myId];
+      const isDead = !isNarrator && me && !me.alive;
+      const canSeeWolf = isNarrator || isWolfMember(me);
+      if (tab === "dead" && !isNarrator && !isDead) return;
+      if (tab === "wolf" && !canSeeWolf) return;
+      chatTab = tab;
+      renderChatPermissionsAndMessages();
+    }
+
+    function renderChatPermissionsAndMessages() {
+      if (!currentRoom || currentRoom.status !== "playing") return;
+      const isNarrator = currentRoom.narratorId === myId;
+      const players = currentRoom.players || {};
+      const me = players[myId];
+      const isDead = !isNarrator && me && !me.alive;
+      const canSeeDead = isNarrator || isDead;
+      const canSeeWolf = isNarrator || isWolfMember(me);
+
+      document.getElementById("tab-chat-wolf").classList.toggle("hidden", !canSeeWolf);
+      document.getElementById("tab-chat-dead").classList.toggle("hidden", !canSeeDead);
+      if (!canSeeDead && chatTab === "dead") chatTab = "alive";
+      if (!canSeeWolf && chatTab === "wolf") chatTab = "alive";
+
+      document.getElementById("tab-chat-alive").classList.toggle("active", chatTab === "alive");
+      document.getElementById("tab-chat-wolf").classList.toggle("active", chatTab === "wolf");
+      document.getElementById("tab-chat-dead").classList.toggle("active", chatTab === "dead");
+
+      const noteEl = document.getElementById("chat-perm-note");
+      const inpEl = document.getElementById("inp-chat-msg");
+      const btnEl = document.getElementById("btn-chat-send");
+
+      const isSilenced = !isNarrator && currentRoom.phase && currentRoom.phase.silencedId === myId && currentRoom.phase.type !== "night";
+      let canSend = true;
+      let placeholder = "Nhập tin nhắn...";
+
+      if (chatTab === "alive") {
+        if (isDead) {
+          canSend = false;
+          placeholder = "Bạn đã chết — chỉ được đọc, không thể chat ở đây";
+          noteEl.textContent = "Chỉ đọc";
+        } else if (isSilenced) {
+          canSend = false;
+          placeholder = "🤐 Bạn bị Pháp Sư Câm khóa miệng hôm nay";
+          noteEl.textContent = "Bị câm";
+        } else {
+          noteEl.textContent = isNarrator ? "Quản trò (Đọc tất cả)" : "Chat chung";
+        }
+      } else if (chatTab === "wolf") {
+        if (isDead) {
+          canSend = false;
+          placeholder = "Sói đã chết — chỉ được đọc kênh Sói";
+          noteEl.textContent = "Chỉ đọc";
+        } else {
+          noteEl.textContent = isNarrator ? "Kênh mật Sói" : "🐺 Chỉ Phe Sói & QT thấy";
+          placeholder = "Bàn kế hoạch cắn ai với đàn Sói...";
+        }
+      } else {
+        noteEl.textContent = isNarrator ? "Quản trò (Đọc tất cả)" : "👻 Chỉ người chết & QT thấy";
+        placeholder = "Nhắn trong kênh Người Chết...";
+      }
+
+      inpEl.disabled = !canSend;
+      btnEl.disabled = !canSend;
+      inpEl.placeholder = placeholder;
+
+      const msgs = chatTab === "alive" ? chatAliveMsgs : (chatTab === "wolf" ? chatWolfMsgs : chatDeadMsgs);
+      const box = document.getElementById("chat-messages");
+      const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      box.innerHTML = msgs.length
+        ? msgs.map(m => {
+            const cls = m.isMod ? "mod-msg" : (chatTab === "wolf" ? "wolf-msg" : (chatTab === "dead" ? "dead-msg" : (m.uid === myId ? "me-msg" : "")));
+            const prefix = m.isMod ? "[QT] " : "";
+            const sender = (m.uid && players[m.uid]) ? getDisplayName(m.uid, isNarrator) : m.name;
+            return `<div class="chat-msg ${cls}"><span class="who">${prefix}${escapeHtml(sender)}:</span><span>${escapeHtml(m.text)}</span></div>`;
+          }).join("")
+        : `<div class="muted" style="text-align:center">${chatTab === "wolf" ? "Kênh mật Phe Sói trống..." : (chatTab === "dead" ? "Kênh Người Chết trống..." : "Chưa có tin nhắn nào...")}</div>`;
+      if (wasAtBottom) box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChat() {
+      if (!currentRoom || !roomCode) return;
+      const inp = document.getElementById("inp-chat-msg");
+      if (inp.disabled) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      const isNarrator = currentRoom.narratorId === myId;
+      const me = currentRoom.players && currentRoom.players[myId];
+      if (!me) return;
+      if (chatTab === "alive" && !isNarrator && !me.alive) return;
+      if (chatTab === "wolf" && !isNarrator && (!isWolfMember(me) || !me.alive)) return;
+      if (chatTab === "dead" && !isNarrator && me.alive) return;
+
+      inp.value = "";
+      db.ref(`chats/${roomCode}/${chatTab}`).push({
+        uid: myId,
+        name: getDisplayName(myId, false),
+        isMod: isNarrator,
+        text: text,
+        at: Date.now()
+      });
+    }
+
+    // ==================== QUẢN LÝ PHÒNG ====================
+    function setNarrator(uid) { db.ref(`rooms/${roomCode}/narratorId`).set(uid); }
+    function changeRole(roleId, delta) {
+      const cur = (currentRoom.roles && currentRoom.roles[roleId]) || 0;
+      db.ref(`rooms/${roomCode}/roles/${roleId}`).set(Math.max(0, cur + delta));
+    }
+    function autoBalance() {
+      const n = getActivePlayerIds().length;
+      if (n < 4) return alert("Cần ít nhất 4 người chơi (không tính Quản trò) để cân bằng!");
+      const wolves = Math.max(1, Math.floor(n / 3.5));
+      const seer = 1, guard = n >= 5 ? 1 : 0, witch = n >= 7 ? 1 : 0, fox = n >= 8 ? 1 : 0, moon_lady = n >= 9 ? 1 : 0, hunter = n >= 10 ? 1 : 0;
+      const villagers = Math.max(0, n - (wolves + seer + guard + witch + fox + moon_lady + hunter));
+      const nextRoles = {};
+      ROLES.forEach(r => nextRoles[r.id] = 0);
+      Object.assign(nextRoles, { wolf: wolves, seer, guard, witch, fox, moon_lady, hunter, villager: villagers });
+      db.ref(`rooms/${roomCode}/roles`).set(nextRoles);
+    }
+    function kick(uid) {
+      if (currentRoom.narratorId === uid) db.ref(`rooms/${roomCode}/narratorId`).set(null);
+      db.ref(`rooms/${roomCode}/players/${uid}`).remove();
+    }
+
+    async function startGame() {
+      try {
+        const activeIds = getActivePlayerIds();
+        const deck = [];
+        ROLES.forEach(r => {
+          const count = (currentRoom.roles && currentRoom.roles[r.id]) || 0;
+          for (let i = 0; i < count; i++) deck.push(r.id);
+        });
+        if (activeIds.length === 0) return alert("Chưa có người chơi nào!");
+        if (deck.length !== activeIds.length) {
+          return alert(`Số lá bài (${deck.length}) chưa khớp số người chơi (${activeIds.length}). Bấm "Tự cân bằng" hoặc chỉnh lại số bài!`);
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        const updates = {
+          status: "playing",
+          nightCount: 0,
+          lastGuardTarget: null,
+          lastHypnotistTarget: null,
+          lovers: null,
+          wildChildIdol: null,
+          doppelTarget: null,
+          charmedIds: null,
+          dousedIds: null,
+          witchUsedSave: false,
+          witchUsedPoison: false,
+          priestUsed: false,
+          cursedWolfUsed: false,
+          foxLostPower: false,
+          villagePowersLost: false,
+          wolfDoubleBiteNextNight: false,
+          pendingHunterId: null,
+          hunterShotAt: null,
+          winner: null,
+          wolfAlert: null,
+          gameRevealed: false,
+          timeline: null,
+          night: null,
+          voice: { allMicOpen: false, allowed: null, requests: null, defenseId: null },
+          phase: { type: "idle", endTime: 0, votes: null }
+        };
+
+        const players = currentRoom.players || {};
+        const usedAliases = new Set(Object.values(players).map(p => p && p.alias).filter(Boolean));
+        activeIds.forEach((id, idx) => {
+          updates[`players/${id}/roleId`] = deck[idx];
+          updates[`players/${id}/alive`] = true;
+          updates[`players/${id}/idiotRevealed`] = false;
+          updates[`players/${id}/isInfectedWolf`] = false;
+          updates[`players/${id}/elderLives`] = deck[idx] === "elder" ? 2 : null;
+          if (currentRoom.anonymousMode && (!players[id] || !players[id].alias)) {
+            const alias = pickRandomAlias(usedAliases);
+            usedAliases.add(alias);
+            updates[`players/${id}/alias`] = alias;
+          }
+        });
+        localStorage.removeItem("ms_notes_" + roomCode);
+        await db.ref("rooms/" + roomCode).update(updates);
+        await db.ref("chats/" + roomCode).remove();
+      } catch (err) {
+        alert("Lỗi bắt đầu ván: " + err.message);
+      }
+    }
+
+    function backToLobby() {
+      db.ref("rooms/" + roomCode).update({
+        status: "lobby",
+        phase: { type: "idle", endTime: 0, votes: null },
+        night: null, winner: null, pendingHunterId: null, wolfAlert: null, gameRevealed: false
+      });
+    }
+
+    function toggleAlive(uid) {
+      const p = currentRoom.players[uid];
+      const nextAlive = !p.alive;
+      const updates = { [`players/${uid}/alive`]: nextAlive };
+      if (!nextAlive && isWolfMember(p)) {
+        updates.wolfAlert = {
+          killedIds: [uid],
+          remainingWolves: countRemainingWolves([uid]),
+          at: Date.now()
+        };
+      }
+      db.ref("rooms/" + roomCode).update(updates);
+    }
+
+    function copyLink() {
+      const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+      navigator.clipboard.writeText(url).then(() => alert("Đã copy link phòng!")).catch(() => prompt("Copy link này:", url));
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Nhấn giữ để xem vai
+    const peekCard = document.getElementById("peek-card");
+    function showRoleCard(e) {
+      e.preventDefault();
+      if (!currentRoom || !currentRoom.players[myId]) return;
+      const me = currentRoom.players[myId];
+      const role = ROLES.find(r => r.id === me.roleId);
+      if (!role) return;
+      let extraHtml = "";
+
+      if (currentRoom.anonymousMode) {
+        extraHtml += `<div class="ally-box" style="background:rgba(99,102,241,0.22); color:#c7d2fe">🎭 Tên ẩn danh của bạn: ${escapeHtml(me.alias || "Ẩn danh")}</div>`;
+      }
+      if (role.id === "elder") {
+        const lv = getElderLives(me);
+        extraHtml += `<div class="ally-box" style="background:rgba(16,185,129,0.18); color:#a7f3d0">👴 Số mạng Già Làng còn lại: ${lv}/2 ${lv === 1 ? "(Đã mất 1 mạng!)" : "(Còn đủ 2 mạng)"}</div>`;
+      }
+      if (me.isInfectedWolf) {
+        extraHtml += `<div class="ally-box" style="background:rgba(220,38,38,0.28); color:#fecaca">🩸 BẠN ĐÃ BỊ SÓI NGUYỀN! Nay thuộc PHE SÓI nhưng vẫn giữ chức năng cũ.</div>`;
+      }
+      if (isWolfMember(me) || role.id === "minion") {
+        const allies = getActivePlayerIds()
+          .filter(uid => uid !== myId && isWolfMember(currentRoom.players[uid]))
+          .map(uid => escapeHtml(getDisplayName(uid, false)) + (currentRoom.players[uid].isInfectedWolf ? " (🩸)" : ""));
+        extraHtml += `<div class="ally-box">🐺 Đồng đội Sói: ${allies.length ? allies.join(", ") : "Chỉ có mình bạn"}</div>`;
+      }
+      if (role.id === "mason") {
+        const bros = getActivePlayerIds()
+          .filter(uid => uid !== myId && currentRoom.players[uid].roleId === "mason")
+          .map(uid => escapeHtml(getDisplayName(uid, false)));
+        extraHtml += `<div class="ally-box" style="background:rgba(16,185,129,0.18);color:#a7f3d0">🤝 Anh em cùng phe: ${bros.length ? bros.join(", ") : "Chỉ có mình bạn"}</div>`;
+      }
+      const lovers = toArr(currentRoom.lovers);
+      if (lovers.includes(myId)) {
+        const partnerId = lovers.find(id => id !== myId);
+        if (partnerId && currentRoom.players[partnerId]) {
+          extraHtml += `<div class="ally-box" style="background:rgba(244,114,182,0.18);color:#fbcfe8">💘 Người yêu của bạn: ${escapeHtml(getDisplayName(partnerId, false))}</div>`;
+        }
+      }
+      const displayTeam = me.isInfectedWolf ? "wolf" : role.team;
+      peekCard.className = `peek-card revealed ${displayTeam}`;
+      peekCard.innerHTML = `
+        <span class="tag tag-${displayTeam}">${me.isInfectedWolf ? "Phe Sói (Bị Nguyền)" : TEAM_LABEL[role.team]}</span>
+        <h2 class="role-title">${role.name}</h2>
+        <p class="role-desc">${role.desc}</p>
+        ${extraHtml}
+      `;
+    }
+    function hideRoleCard() {
+      peekCard.className = "peek-card";
+      peekCard.innerHTML = `
+        <div style="font-size:2.2rem">👁️</div>
+        <strong>NHẤN GIỮ ĐỂ XEM VAI</strong>
+        <div class="muted">Thả tay ra sẽ tự ẩn để chống liếc màn hình</div>
+      `;
+    }
+    peekCard.addEventListener("pointerdown", showRoleCard);
+    peekCard.addEventListener("pointerup", hideRoleCard);
+    peekCard.addEventListener("pointerleave", hideRoleCard);
+    peekCard.addEventListener("pointercancel", hideRoleCard);
+  </script>
+</body>
+</html>
